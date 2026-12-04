@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { resolvePostAuthRoute } from '@/lib/auth';
 import AuthSplitShell from '@/components/AuthSplitShell';
+import GoogleAuthButton from '@/components/GoogleAuthButton';
 import {
   BUSINESS_CATEGORIES,
   PENDING_BUSINESS_STORAGE_KEY,
@@ -374,6 +375,26 @@ export default function SignupWizard() {
                     Edit
                   </button>
                 </div>
+              </div>
+
+              <div className="mb-4">
+                <GoogleAuthButton
+                  label="Continue with Google"
+                  disabled={submitting}
+                  onBeforeRedirect={() => {
+                    if (typeof window !== 'undefined' && businessName.trim()) {
+                      window.localStorage.setItem(
+                        PENDING_BUSINESS_STORAGE_KEY,
+                        JSON.stringify({
+                          name: businessName.trim(),
+                          categoryId: resolvedCategoryLabel,
+                          avgWaitMins: getDefaultWaitForCategory(category),
+                          services: getDefaultServicesForCategory(category),
+                        })
+                      );
+                    }
+                  }}
+                />
               </div>
 
               <form onSubmit={handleCreateAccountAndQR} className="space-y-4">

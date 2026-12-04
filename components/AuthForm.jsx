@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { resolvePostAuthRoute, getOwnerBusiness } from '@/lib/auth';
 import AuthSplitShell from '@/components/AuthSplitShell';
+import GoogleAuthButton from '@/components/GoogleAuthButton';
 import {
   PENDING_BUSINESS_STORAGE_KEY,
   createOwnerBusinessAndQueue,
@@ -179,7 +180,7 @@ export default function AuthForm({ mode = 'login' }) {
         </div>
       ) : (
         <>
-          <div className="mb-7">
+          <div className="mb-6">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
               {isSignup ? 'Create your Qnext account' : 'Welcome back'}
             </h2>
@@ -188,6 +189,13 @@ export default function AuthForm({ mode = 'login' }) {
                 ? 'Set up your custom QR standee and live queue dashboard in 2 minutes.'
                 : 'Sign in to manage your live counter queue and printable QR standee.'}
             </p>
+          </div>
+
+          <div className="mb-4">
+            <GoogleAuthButton
+              label={isSignup ? 'Sign up with Google' : 'Continue with Google'}
+              disabled={submitting}
+            />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

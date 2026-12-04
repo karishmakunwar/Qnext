@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { 
-  ArrowRight, ArrowLeftRight, Check, Users, Clock, ShieldCheck, 
-  Sparkles, Smartphone, Laptop, QrCode, Building2, 
+import {
+  ArrowRight, ArrowLeftRight, Check, Users, Clock, ShieldCheck,
+  Sparkles, Smartphone, Laptop, QrCode, Building2,
   Scissors, Stethoscope, Utensils, Wrench, ChevronRight,
   TrendingUp, MessageSquare, CheckCircle2, XCircle
 } from 'lucide-react';
@@ -111,6 +111,7 @@ export default function LandingPage() {
     cafe: 'after',
     service: 'after',
   });
+  const [annualBilling, setAnnualBilling] = useState(false);
 
   const handleGlobalModeChange = (mode) => {
     setGlobalView(mode);
@@ -131,11 +132,11 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
-      
+
       {/* 1. Global Sticky Navbar */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
+
           {/* Brand Wordmark */}
           <Link href="/" className="flex items-center">
             <img
@@ -150,6 +151,7 @@ export default function LandingPage() {
             <a href="#two-sided" className="hover:text-blue-600 transition">Two-Sided Sync</a>
             <a href="#how-it-works" className="hover:text-blue-600 transition">How It Works</a>
             <a href="#industries" className="hover:text-blue-600 transition">Industry Solutions</a>
+            <a href="#pricing" className="hover:text-blue-600 transition">Pricing</a>
             <a href="#faq" className="hover:text-blue-600 transition">FAQ</a>
           </nav>
 
@@ -177,7 +179,7 @@ export default function LandingPage() {
       <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            
+
             {/* Left Column: The Pitch */}
             <div className="lg:col-span-6 space-y-6">
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-950 tracking-tight leading-[1.12]">
@@ -193,11 +195,11 @@ export default function LandingPage() {
                 <div className="p-2 sm:p-2.5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
                   <div className="flex-1 px-3 py-1 flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={demoSlug}
                       onChange={(e) => setDemoSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
-                      placeholder="Enter business handle (e.g. royal-salon)" 
+                      placeholder="Enter business handle (e.g. royal-salon)"
                       className="w-full text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none"
                     />
                   </div>
@@ -227,9 +229,9 @@ export default function LandingPage() {
             {/* Right Column: Clean Hero Image */}
             <div className="lg:col-span-6">
               <div className="relative rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-xl">
-                <img 
-                  src="/Modern Salon QR Queue Experience.png" 
-                  alt="Modern Counter QR Queue Experience" 
+                <img
+                  src="/Modern Salon QR Queue Experience.png"
+                  alt="Modern Counter QR Queue Experience"
                   className="w-full h-auto object-cover rounded-3xl"
                 />
               </div>
@@ -242,7 +244,7 @@ export default function LandingPage() {
       {/* 3. The Complete Two-Sided System */}
       <section id="two-sided" className="py-20 bg-white border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
               Realtime Synchronization
@@ -256,7 +258,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            
+
             {/* Side A: Customer Mobile Experience */}
             <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
               <div className="flex items-center gap-2 pb-4 border-b border-slate-200">
@@ -266,9 +268,9 @@ export default function LandingPage() {
 
               {/* Customer Pass Image */}
               <div className="mt-5 rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-xs">
-                <img 
-                  src="/customer-mobile-pass.png" 
-                  alt="Customer conveniently checking live token pass on smartphone" 
+                <img
+                  src="/customer-mobile-pass.png"
+                  alt="Customer conveniently checking live token pass on smartphone"
                   className="w-full h-72 sm:h-80 object-cover"
                 />
               </div>
@@ -289,9 +291,9 @@ export default function LandingPage() {
 
               {/* Real Clean Receptionist Front Counter Image */}
               <div className="mt-5 rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-xs">
-                <img 
-                  src="https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80" 
-                  alt="Front desk receptionist managing live queue dashboard on counter" 
+                <img
+                  src="https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80"
+                  alt="Front desk receptionist managing live queue dashboard on counter"
                   className="w-full h-72 sm:h-80 object-cover"
                 />
               </div>
@@ -310,7 +312,7 @@ export default function LandingPage() {
       {/* 4. Up & Running in 2 Minutes */}
       <section id="how-it-works" className="py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
               Simple 3-Step Flow
@@ -324,13 +326,13 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
+
             {/* Step 1 */}
             <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs hover:border-blue-500 transition flex flex-col">
               <div className="h-48 w-full bg-slate-900 relative">
-                <img 
-                  src="/Salon QR Check-In and Queue Tracking.png" 
-                  alt="Customer Scanning QR Standee" 
+                <img
+                  src="/Salon QR Check-In and Queue Tracking.png"
+                  alt="Customer Scanning QR Standee"
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute top-3.5 left-3.5 bg-blue-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-md">
@@ -351,9 +353,9 @@ export default function LandingPage() {
             {/* Step 2 */}
             <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs hover:border-blue-500 transition flex flex-col">
               <div className="h-48 w-full bg-slate-900 relative">
-                <img 
-                  src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=600&q=80" 
-                  alt="Customer Checking Token on Phone" 
+                <img
+                  src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=600&q=80"
+                  alt="Customer Checking Token on Phone"
                   className="w-full h-full object-cover opacity-90"
                 />
                 <span className="absolute top-3.5 left-3.5 bg-blue-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-md">
@@ -374,9 +376,9 @@ export default function LandingPage() {
             {/* Step 3 */}
             <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs hover:border-blue-500 transition flex flex-col">
               <div className="h-48 w-full bg-slate-900 relative">
-                <img 
-                  src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=600&q=80" 
-                  alt="Staff Calling Next Customer" 
+                <img
+                  src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=600&q=80"
+                  alt="Staff Calling Next Customer"
                   className="w-full h-full object-cover opacity-90"
                 />
                 <span className="absolute top-3.5 left-3.5 bg-blue-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-md">
@@ -417,22 +419,20 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => handleGlobalModeChange('before')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  globalView === 'before'
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${globalView === 'before'
                     ? 'bg-white text-slate-950 shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 Without Qnext
               </button>
               <button
                 type="button"
                 onClick={() => handleGlobalModeChange('after')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  globalView === 'after'
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${globalView === 'after'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 With Qnext
               </button>
@@ -448,29 +448,26 @@ export default function LandingPage() {
               return (
                 <div
                   key={item.id}
-                  className={`p-6 rounded-2xl border transition-all flex flex-col justify-between ${
-                    isBefore
+                  className={`p-6 rounded-2xl border transition-all flex flex-col justify-between ${isBefore
                       ? 'bg-slate-50 border-slate-200'
                       : 'bg-gradient-to-b from-blue-50/60 to-white border-blue-200/80 hover:border-blue-400 shadow-sm shadow-blue-500/5'
-                  }`}
+                    }`}
                 >
                   <div>
                     <div className="flex items-center gap-3 mb-4">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition ${
-                          isBefore
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition ${isBefore
                             ? 'bg-slate-200/80 text-slate-600'
                             : 'bg-blue-600 text-white shadow-sm shadow-blue-500/25'
-                        }`}
+                          }`}
                       >
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
                         <h3 className="font-extrabold text-sm text-slate-950 leading-tight">{item.title}</h3>
                         <p
-                          className={`text-[11px] font-semibold mt-0.5 ${
-                            isBefore ? 'text-slate-400' : 'text-blue-600'
-                          }`}
+                          className={`text-[11px] font-semibold mt-0.5 ${isBefore ? 'text-slate-400' : 'text-blue-600'
+                            }`}
                         >
                           {item.subtitle}
                         </p>
@@ -478,9 +475,8 @@ export default function LandingPage() {
                     </div>
 
                     <ul
-                      className={`space-y-2.5 pt-3 border-t ${
-                        isBefore ? 'border-slate-200/70' : 'border-blue-100'
-                      }`}
+                      className={`space-y-2.5 pt-3 border-t ${isBefore ? 'border-slate-200/70' : 'border-blue-100'
+                        }`}
                     >
                       {points.map((pt) => (
                         <li key={pt} className="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
@@ -499,11 +495,10 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={() => toggleSingleCard(item.id)}
-                    className={`mt-6 w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                      isBefore
+                    className={`mt-6 w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${isBefore
                         ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-xs'
                         : 'bg-blue-50/80 hover:bg-blue-600 text-blue-700 hover:text-white border-blue-200'
-                    }`}
+                      }`}
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5" />
                     <span>{isBefore ? 'View Qnext Fix' : 'Compare Before'}</span>
@@ -515,10 +510,148 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. Official shadcn Accordion FAQ Section */}
-      <section id="faq" className="py-20 bg-slate-50 border-t border-slate-200/80">
+      {/* 6. Minimal Premium Pricing Section */}
+      <section id="pricing" className="py-20 bg-slate-50 border-t border-slate-200/80">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold text-blue-600 uppercase tracking-widest">
+              Simple Pricing
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-2">
+              Start free, upgrade as your counter grows
+            </h2>
+            <p className="text-sm sm:text-base text-slate-500 mt-2">
+              No credit card required. Set up your QR standee in 2 minutes.
+            </p>
+
+            {/* Billing Cycle Toggle */}
+            <div className="inline-flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl mt-6 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setAnnualBilling(false)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${!annualBilling
+                    ? 'bg-slate-950 text-white'
+                    : 'text-slate-600 hover:text-slate-950'
+                  }`}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setAnnualBilling(true)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${annualBilling
+                    ? 'bg-slate-950 text-white'
+                    : 'text-slate-600 hover:text-slate-950'
+                  }`}
+              >
+                Annual <span className="text-blue-500 font-bold ml-1">Save 25%</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Two-Tier Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
+            {/* Tier 1: Starter (Free Forever) */}
+            <div className="bg-white rounded-3xl border border-slate-200/90 p-7 sm:p-8 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-extrabold text-slate-950">Starter</h3>
+                  <span className="text-xs font-semibold text-emerald-700">Live Now</span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  For single-counter salons, clinics, cafes &amp; local shops
+                </p>
+
+                <div className="mt-6 pb-6 border-b border-slate-100 flex items-baseline gap-1.5">
+                  <span className="font-mono tabular-nums text-4xl font-black text-slate-950">
+                    ₹0
+                  </span>
+                  <span className="text-xs font-semibold text-slate-400">/ forever</span>
+                </div>
+
+                <ul className="mt-6 space-y-3">
+                  {[
+                    '1 Active Counter (Station #1)',
+                    'Custom Printable QR Standee Poster',
+                    'Live Customer Queue & Token Status Page',
+                    'Manual Walk-in Entry & Printable Slips',
+                    '1-Click WhatsApp Turn Alerts',
+                  ].map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600"
+                    >
+                      <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Link
+                href="/signup"
+                className="mt-8 w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-xs shadow-blue-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+              >
+                <span>Start Free Now</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* Tier 2: Pro (Growth) */}
+            <div className="bg-white rounded-3xl border-2 border-blue-600/90 p-7 sm:p-8 shadow-lg shadow-blue-500/5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-extrabold text-slate-950">Pro</h3>
+                  <span className="text-xs font-bold text-blue-600">Early Access</span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  For multi-counter clinics, labs &amp; high-volume desks
+                </p>
+
+                <div className="mt-6 pb-6 border-b border-slate-100 flex items-baseline gap-1.5">
+                  <span className="font-mono tabular-nums text-4xl font-black text-slate-950">
+                    ₹{annualBilling ? '299' : '399'}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-400">
+                    / month {annualBilling ? '(billed yearly)' : ''}
+                  </span>
+                </div>
+
+                <ul className="mt-6 space-y-3">
+                  {[
+                    'Everything in Starter, plus:',
+                    'Multiple Counters & Staff Logins',
+                    'Automated WhatsApp Business API Alerts',
+                    'Custom Shop Logo on QR & Token Pass',
+                    'Daily Queue Analytics & Peak-Hour Reports',
+                  ].map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600"
+                    >
+                      <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Link
+                href="/signup"
+                className="mt-8 w-full py-3 px-4 bg-slate-950 hover:bg-slate-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.99]"
+              >
+                <span>Start Free &amp; Lock Early Access</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Official shadcn Accordion FAQ Section */}
+      <section id="faq" className="py-20 bg-white border-t border-slate-200/80">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center mb-12">
             <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
               Got Questions?
@@ -564,8 +697,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 7. Minimal Clean Footer */}
-      <footer className="bg-white border-t border-slate-200 py-12">
+      {/* 8. Minimal Clean Footer */}
+      <footer className="bg-slate-50 border-t border-slate-200 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link href="/" className="flex items-center">
             <img
@@ -574,9 +707,13 @@ export default function LandingPage() {
               className="h-9 w-auto object-contain mix-blend-multiply select-none"
             />
           </Link>
-          <p className="text-xs text-slate-400 font-medium">
-            &copy; {new Date().getFullYear()} Qnext. Built for modern Indian counter businesses.
-          </p>
+          <div className="flex items-center gap-4 text-xs text-slate-400 font-medium">
+            <Link href="/privacy" className="hover:text-slate-700 transition">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <p>&copy; {new Date().getFullYear()} Qnext. Built for modern Indian counter businesses.</p>
+          </div>
         </div>
       </footer>
 
