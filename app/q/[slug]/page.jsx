@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { normalizeServicesList } from '@/lib/businessConfig';
+import { normalizeServicesList, sanitizeExternalUrl } from '@/lib/businessConfig';
 import {
   Users,
   Clock,
@@ -36,56 +36,28 @@ export default function JoinQueuePage() {
   const [service, setService] = useState('');
 
   const loadQueueInfo = useCallback(async () => {
-    if (!slug || !supabase) {
+    if (!slug) {
       setLoading(false);
       return;
     }
 
     try {
-      const { data: bizData, error: bizError } = await supabase
-        .from('businesses')
-        .select('id, name, slug, category, avg_wait_mins, services, menu_or_info_url, is_active')
-        .eq('slug', slug)
-        .maybeSingle();
-
-      if (bizError || !bizData) {
+      const res = await fetch(`/api/queues/${encodeURIComponent(slug)}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
         setBusiness(null);
         setLoading(false);
         return;
       }
 
-      setBusiness(bizData);
-      const servicesList = normalizeServicesList(bizData.services);
+      const data = await res.json();
+      setBusiness(data.business || null);
+      setQueue(data.queue || null);
+      setWaitingCount(data.waitingCount || 0);
+
+      const servicesList = normalizeServicesList(data.business?.services);
       setService((prev) => (prev && servicesList.includes(prev) ? prev : servicesList[0]));
-
-      const today = new Date().toISOString().split('T')[0];
-      let { data: qData } = await supabase
-        .from('queues')
-        .select('id, current_token, is_open, date')
-        .eq('business_id', bizData.id)
-        .eq('date', today)
-        .maybeSingle();
-
-      if (!qData) {
-        const { data: newQ } = await supabase
-          .from('queues')
-          .insert({ business_id: bizData.id, date: today, current_token: 0, is_open: true })
-          .select('id, current_token, is_open, date')
-          .single();
-        qData = newQ;
-      }
-
-      setQueue(qData);
-
-      if (qData) {
-        const { count } = await supabase
-          .from('tokens')
-          .select('*', { count: 'exact', head: true })
-          .eq('queue_id', qData.id)
-          .eq('status', 'waiting');
-
-        setWaitingCount(count || 0);
-      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -98,30 +70,32 @@ export default function JoinQueuePage() {
     loadQueueInfo();
   }, [loadQueueInfo]);
 
-  // Realtime listener so queue Open/Paused status and ahead count stay fresh
+  // Realtime listener for queue Open/Paused status + 15s polling for waiting count
   useEffect(() => {
-    if (!queue?.id || !supabase) return;
+    if (!queue?.id) return;
 
-    const channel = supabase
-      .channel(`join-page-${queue.id}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'queues', filter: `id=eq.${queue.id}` },
-        (payload) => {
-          setQueue((prev) => ({ ...prev, ...payload.new }));
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'tokens', filter: `queue_id=eq.${queue.id}` },
-        () => {
-          loadQueueInfo();
-        }
-      )
-      .subscribe();
+    let channel = null;
+    if (supabase) {
+      channel = supabase
+        .channel(`join-page-${queue.id}`)
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'queues', filter: `id=eq.${queue.id}` },
+          (payload) => {
+            setQueue((prev) => ({ ...prev, ...payload.new }));
+            loadQueueInfo();
+          }
+        )
+        .subscribe();
+    }
+
+    const pollTimer = setInterval(() => {
+      loadQueueInfo();
+    }, 15000);
 
     return () => {
-      supabase.removeChannel(channel);
+      if (supabase && channel) supabase.removeChannel(channel);
+      clearInterval(pollTimer);
     };
   }, [queue?.id, loadQueueInfo]);
 
@@ -183,6 +157,7 @@ export default function JoinQueuePage() {
   }
 
   const servicesList = normalizeServicesList(business.services);
+  const safeMenuUrl = sanitizeExternalUrl(business.menu_or_info_url);
   const isQueueClosed = business.is_active === false || queue?.is_open === false;
   const estWaitMins = waitingCount * (business.avg_wait_mins || 15);
 
@@ -267,9 +242,9 @@ export default function JoinQueuePage() {
                   <span>Check Availability Again</span>
                 </button>
 
-                {business.menu_or_info_url && (
+                {safeMenuUrl && (
                   <a
-                    href={business.menu_or_info_url}
+                    href={safeMenuUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition"
@@ -319,7 +294,12 @@ export default function JoinQueuePage() {
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                  <span>You will get token updates & 2-turn-away WhatsApp alerts.</span>
+                  <span>
+                    You will get token updates &amp; 2-turn-away WhatsApp alerts.{' '}
+                    <Link href="/privacy" className="underline hover:text-slate-700">
+                      Privacy Policy
+                    </Link>
+                  </span>
                 </p>
               </div>
 
@@ -370,9 +350,9 @@ export default function JoinQueuePage() {
                 )}
               </button>
 
-              {business.menu_or_info_url && (
+              {safeMenuUrl && (
                 <a
-                  href={business.menu_or_info_url}
+                  href={safeMenuUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition"

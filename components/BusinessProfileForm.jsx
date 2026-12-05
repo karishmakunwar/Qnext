@@ -11,6 +11,7 @@ import {
   slugifyBusinessName,
   getDefaultServicesForCategory,
   normalizeServicesList,
+  sanitizeExternalUrl,
 } from '@/lib/businessConfig';
 import {
   ArrowRight,
@@ -148,9 +149,16 @@ export default function BusinessProfileForm({ mode = 'create', user, initialBusi
     if (slugStatus === 'taken') {
       return toast.error('This queue link is already taken. Please try another.');
     }
+    if (slugStatus === 'invalid') {
+      return toast.error('Please choose a valid queue link (at least 3 chars, not reserved).');
+    }
 
     const parsedWait = Math.max(1, Math.min(180, Number(avgWaitMins) || 15));
-    const cleanMenuUrl = menuUrl.trim() || null;
+    const trimmedMenuInput = menuUrl.trim();
+    const cleanMenuUrl = trimmedMenuInput ? sanitizeExternalUrl(trimmedMenuInput) : null;
+    if (trimmedMenuInput && !cleanMenuUrl) {
+      return toast.error('Menu / Website link must start with http:// or https://');
+    }
 
     const resolvedCategory =
       category === 'other' && customCategory.trim()

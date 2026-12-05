@@ -84,6 +84,7 @@ export default function QRPosterPage() {
           <Link
             href={queuePath}
             target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-xs transition"
           >
             <span>Test Link</span>

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { sanitizeExternalUrl } from '@/lib/businessConfig';
 
 const SAFE_TOKEN_COLUMNS =
   'id, queue_id, business_id, token_number, customer_name, service_type, status, created_at';
@@ -10,8 +11,11 @@ const SAFE_TOKEN_COLUMNS =
  */
 export async function GET(_request, context) {
   try {
-    if (!supabase) {
-      return NextResponse.json({ error: 'Database client is not configured.' }, { status: 500 });
+    if (!supabaseAdmin) {
+      return NextResponse.json(
+        { error: 'Server database client is not configured.' },
+        { status: 500 }
+      );
     }
 
     const params = await context.params;
@@ -21,7 +25,7 @@ export async function GET(_request, context) {
       return NextResponse.json({ error: 'Token ID is required.' }, { status: 400 });
     }
 
-    const { data: token, error: tokenErr } = await supabase
+    const { data: token, error: tokenErr } = await supabaseAdmin
       .from('tokens')
       .select(SAFE_TOKEN_COLUMNS)
       .eq('id', tokenId)
@@ -32,19 +36,26 @@ export async function GET(_request, context) {
     }
 
     const [{ data: business }, { data: queue }] = await Promise.all([
-      supabase
+      supabaseAdmin
         .from('businesses')
         .select('id, name, slug, category, avg_wait_mins, menu_or_info_url')
         .eq('id', token.business_id)
         .maybeSingle(),
-      supabase
+      supabaseAdmin
         .from('queues')
         .select('id, current_token, is_open, date')
         .eq('id', token.queue_id)
         .maybeSingle(),
     ]);
 
-    return NextResponse.json({ token, business, queue });
+    const safeBusiness = business
+      ? {
+          ...business,
+          menu_or_info_url: sanitizeExternalUrl(business.menu_or_info_url),
+        }
+      : null;
+
+    return NextResponse.json({ token, business: safeBusiness, queue });
   } catch (err) {
     console.error('GET /api/tokens/[tokenId] error:', err);
     return NextResponse.json({ error: 'Failed to load token status.' }, { status: 500 });

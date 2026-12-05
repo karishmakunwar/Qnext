@@ -351,9 +351,15 @@ export default function StaffDashboard() {
     try {
       setAddingWalkin(true);
 
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+      }
+
       const res = await fetch('/api/tokens', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           slug: business.slug,
           customerName: walkinName.trim(),
@@ -595,6 +601,7 @@ export default function StaffDashboard() {
                 <Link
                   href={`/q/${business.slug}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-blue-600 font-semibold inline-flex items-center gap-1"
                 >
@@ -932,6 +939,7 @@ export default function StaffDashboard() {
                 <Link
                   href={`/q/${business.slug}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
                 >
                   <span>View Queue</span>

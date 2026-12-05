@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { sanitizeExternalUrl } from '@/lib/businessConfig';
 import confetti from 'canvas-confetti';
 import {
   Clock,
@@ -66,12 +67,11 @@ export default function TokenStatusPage() {
     fetchTokenStatus({ silent: true });
   }, [tokenId, slug, fetchTokenStatus]);
 
-  // Realtime WebSocket Listener + 12s Polling Fallback
+  // Realtime WebSocket Listener for queue progress + 10s safe API Polling for token status
   useEffect(() => {
     if (!queue?.id || !token?.id) return;
 
     let queueChannel = null;
-    let tokenChannel = null;
 
     if (supabase) {
       queueChannel = supabase
@@ -85,25 +85,7 @@ export default function TokenStatusPage() {
               current_token: payload.new.current_token,
               is_open: payload.new.is_open,
             }));
-          }
-        )
-        .subscribe();
-
-      tokenChannel = supabase
-        .channel(`realtime-token-${token.id}`)
-        .on(
-          'postgres_changes',
-          { event: 'UPDATE', schema: 'public', table: 'tokens', filter: `id=eq.${token.id}` },
-          (payload) => {
-            setToken((prev) => ({
-              ...prev,
-              status: payload.new.status,
-              token_number: payload.new.token_number,
-              service_type: payload.new.service_type,
-            }));
-            if (typeof window !== 'undefined' && window.navigator?.vibrate) {
-              window.navigator.vibrate([200, 100, 200]);
-            }
+            fetchTokenStatus({ silent: true });
           }
         )
         .subscribe();
@@ -114,12 +96,11 @@ export default function TokenStatusPage() {
     const pollTimer = isActiveToken
       ? setInterval(() => {
         fetchTokenStatus({ silent: true });
-      }, 12000)
+      }, 10000)
       : null;
 
     return () => {
       if (supabase && queueChannel) supabase.removeChannel(queueChannel);
-      if (supabase && tokenChannel) supabase.removeChannel(tokenChannel);
       if (pollTimer) clearInterval(pollTimer);
     };
   }, [queue?.id, token?.id, token?.status, fetchTokenStatus]);
@@ -153,6 +134,7 @@ export default function TokenStatusPage() {
   const isSkipped = token.status === 'skipped';
   const isMyTurn = !isDone && !isSkipped && (currentServing === myTokenNum || token.status === 'serving');
   const isClose = !isDone && !isSkipped && !isMyTurn && peopleAhead <= 2;
+  const safeMenuUrl = sanitizeExternalUrl(business?.menu_or_info_url);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -293,9 +275,9 @@ export default function TokenStatusPage() {
 
             {/* Action Links */}
             <div className="w-full mt-6 pt-4 border-t border-slate-100 space-y-2.5">
-              {business?.menu_or_info_url && (
+              {safeMenuUrl && (
                 <a
-                  href={business.menu_or_info_url}
+                  href={safeMenuUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-blue-500/20"
