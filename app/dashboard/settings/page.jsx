@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { requireOwnerSession } from '@/lib/auth';
 import BusinessProfileForm from '@/components/BusinessProfileForm';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft, Settings, ExternalLink } from 'lucide-react';
 
 export default function BusinessSettingsPage() {
   const router = useRouter();
@@ -46,18 +46,26 @@ export default function BusinessSettingsPage() {
     <div className="min-h-screen bg-slate-100 py-6 sm:py-10 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Top Bar */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between gap-3 mb-5 sm:mb-6">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-950 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-950 bg-white px-3 sm:px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs transition shrink-0 whitespace-nowrap"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Dashboard</span>
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back to Dashboard</span>
           </Link>
 
-          <span className="text-xs font-semibold text-slate-500">
-            Public URL: <span className="font-bold text-slate-800">/q/{business?.slug}</span>
-          </span>
+          <Link
+            href={`/q/${business?.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 min-w-0 max-w-[60%] sm:max-w-xs bg-white hover:bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 shadow-xs text-xs font-semibold text-slate-500 transition"
+          >
+            <span className="hidden sm:inline shrink-0">Public URL:</span>
+            <span className="font-bold text-slate-800 truncate">/q/{business?.slug}</span>
+            <ExternalLink className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+          </Link>
         </div>
 
         {/* Settings Card */}

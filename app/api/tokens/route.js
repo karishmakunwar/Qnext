@@ -182,47 +182,101 @@ export async function POST(request) {
       }
     }
 
-    // 3. Insert token with collision retry on unique(queue_id, token_number)
-    const maxAttempts = 5;
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const { data: lastTokens } = await supabaseAdmin
-        .from('tokens')
-        .select('token_number')
-        .eq('queue_id', queue.id)
-        .order('token_number', { ascending: false })
-        .limit(1);
+    // 3. Atomically consume 1 credit (with 10 grace credits buffer) before creating token
+    let creditConsumed = false;
+    let remainingCredits = null;
+    const { data: newCreditBalance, error: creditErr } = await supabaseAdmin.rpc(
+      'consume_business_credit',
+      { p_business_id: business.id, p_grace_limit: 10 }
+    );
 
-      const nextTokenNumber =
-        lastTokens && lastTokens.length > 0 ? lastTokens[0].token_number + 1 : 1;
-
-      const { data: insertedToken, error: insertErr } = await supabaseAdmin
-        .from('tokens')
-        .insert({
-          queue_id: queue.id,
-          business_id: business.id,
-          token_number: nextTokenNumber,
-          customer_name: customerName,
-          phone: storedPhone,
-          service_type: serviceType,
-          status: 'waiting',
-        })
-        .select(SAFE_TOKEN_COLUMNS)
-        .single();
-
-      if (!insertErr && insertedToken) {
-        return NextResponse.json({ token: insertedToken }, { status: 201 });
+    if (creditErr) {
+      // Allow graceful operation if Phase 3 SQL migration hasn't been applied yet
+      const isMissingRpc = creditErr.code === 'PGRST202' || creditErr.code === '42883';
+      if (!isMissingRpc) {
+        throw creditErr;
       }
-
-      // 23505 = unique_violation on (queue_id, token_number) -> retry with new max
-      if (insertErr?.code !== '23505') {
-        throw insertErr;
-      }
+    } else if (newCreditBalance === null || newCreditBalance === undefined) {
+      return NextResponse.json(
+        {
+          error: 'This queue has reached its token limit. Please check with the counter staff.',
+          code: 'OUT_OF_CREDITS',
+        },
+        { status: 402 }
+      );
+    } else {
+      creditConsumed = true;
+      remainingCredits = newCreditBalance;
     }
 
-    return NextResponse.json(
-      { error: 'High traffic at the moment. Please tap again to get your token.' },
-      { status: 409 }
-    );
+    // 4. Insert token with collision retry on unique(queue_id, token_number)
+    const maxAttempts = 5;
+    try {
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const { data: lastTokens } = await supabaseAdmin
+          .from('tokens')
+          .select('token_number')
+          .eq('queue_id', queue.id)
+          .order('token_number', { ascending: false })
+          .limit(1);
+
+        const nextTokenNumber =
+          lastTokens && lastTokens.length > 0 ? lastTokens[0].token_number + 1 : 1;
+
+        const { data: insertedToken, error: insertErr } = await supabaseAdmin
+          .from('tokens')
+          .insert({
+            queue_id: queue.id,
+            business_id: business.id,
+            token_number: nextTokenNumber,
+            customer_name: customerName,
+            phone: storedPhone,
+            service_type: serviceType,
+            status: 'waiting',
+          })
+          .select(SAFE_TOKEN_COLUMNS)
+          .single();
+
+        if (!insertErr && insertedToken) {
+          if (creditConsumed) {
+            await supabaseAdmin
+              .from('credit_transactions')
+              .insert({
+                business_id: business.id,
+                amount: -1,
+                type: 'token_used',
+                note: `Token #${insertedToken.token_number}`,
+              })
+              .then(() => {})
+              .catch(() => {});
+          }
+          return NextResponse.json(
+            { token: insertedToken, remainingCredits },
+            { status: 201 }
+          );
+        }
+
+        // 23505 = unique_violation on (queue_id, token_number) -> retry with new max
+        if (insertErr?.code !== '23505') {
+          throw insertErr;
+        }
+      }
+
+      if (creditConsumed) {
+        await supabaseAdmin.rpc('refund_business_credit', { p_business_id: business.id });
+      }
+      return NextResponse.json(
+        { error: 'High traffic at the moment. Please tap again to get your token.' },
+        { status: 409 }
+      );
+    } catch (insertLoopErr) {
+      if (creditConsumed) {
+        await supabaseAdmin
+          .rpc('refund_business_credit', { p_business_id: business.id })
+          .catch(() => {});
+      }
+      throw insertLoopErr;
+    }
   } catch (err) {
     console.error('POST /api/tokens error:', err);
     return NextResponse.json(

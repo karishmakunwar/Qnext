@@ -6,8 +6,9 @@ import {
   ArrowRight, ArrowLeftRight, Check, Users, Clock, ShieldCheck,
   Sparkles, Smartphone, Laptop, QrCode, Building2,
   Scissors, Stethoscope, Utensils, Wrench, ChevronRight,
-  TrendingUp, MessageSquare, CheckCircle2, XCircle
+  TrendingUp, MessageSquare, CheckCircle2, XCircle, Coins
 } from 'lucide-react';
+import { CREDIT_PACKS } from '@/lib/billingPacks';
 import {
   Accordion,
   AccordionContent,
@@ -39,7 +40,7 @@ const FAQS = [
   {
     id: 'item-5',
     q: 'Is there any monthly subscription or upfront hardware cost?',
-    a: 'Zero upfront cost. You can run the entire system on any existing phone, tablet, or laptop browser using our generous free tier without buying dedicated token dispensers.'
+    a: 'No monthly subscription or hardware required. Every new business gets 50 free starter credits (1 token = 1 credit) plus 10 rush-hour grace tokens. When you need more, simply top up with pay-as-you-go credit packs starting at ₹99.'
   }
 ];
 
@@ -111,7 +112,6 @@ export default function LandingPage() {
     cafe: 'after',
     service: 'after',
   });
-  const [annualBilling, setAnnualBilling] = useState(false);
 
   const handleGlobalModeChange = (mode) => {
     setGlobalView(mode);
@@ -510,140 +510,112 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. Minimal Premium Pricing Section */}
+      {/* 6. Pay-As-You-Go Credits Pricing Section */}
       <section id="pricing" className="py-20 bg-slate-50 border-t border-slate-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <p className="text-xs font-extrabold text-blue-600 uppercase tracking-widest">
-              Simple Pricing
+              Pay-As-You-Go Credits
             </p>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-2">
-              Start free, upgrade as your counter grows
+              No monthly fees. Pay only per token.
             </h2>
             <p className="text-sm sm:text-base text-slate-500 mt-2">
-              No credit card required. Set up your QR standee in 2 minutes.
+              Start with <strong className="text-slate-800">50 free credits</strong> on signup (1 token = 1 credit). Recharge only when you grow.
             </p>
-
-            {/* Billing Cycle Toggle */}
-            <div className="inline-flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl mt-6 shadow-xs">
-              <button
-                type="button"
-                onClick={() => setAnnualBilling(false)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${!annualBilling
-                    ? 'bg-slate-950 text-white'
-                    : 'text-slate-600 hover:text-slate-950'
-                  }`}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                onClick={() => setAnnualBilling(true)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${annualBilling
-                    ? 'bg-slate-950 text-white'
-                    : 'text-slate-600 hover:text-slate-950'
-                  }`}
-              >
-                Annual <span className="text-blue-500 font-bold ml-1">Save 25%</span>
-              </button>
-            </div>
           </div>
 
-          {/* Two-Tier Pricing Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
-            {/* Tier 1: Starter (Free Forever) */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-7 sm:p-8 shadow-xs flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-extrabold text-slate-950">Starter</h3>
-                  <span className="text-xs font-semibold text-emerald-700">Live Now</span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  For single-counter salons, clinics, cafes &amp; local shops
-                </p>
-
-                <div className="mt-6 pb-6 border-b border-slate-100 flex items-baseline gap-1.5">
-                  <span className="font-mono tabular-nums text-4xl font-black text-slate-950">
-                    ₹0
-                  </span>
-                  <span className="text-xs font-semibold text-slate-400">/ forever</span>
-                </div>
-
-                <ul className="mt-6 space-y-3">
-                  {[
-                    '1 Active Counter (Station #1)',
-                    'Custom Printable QR Standee Poster',
-                    'Live Customer Queue & Token Status Page',
-                    'Manual Walk-in Entry & Printable Slips',
-                    '1-Click WhatsApp Turn Alerts',
-                  ].map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600"
-                    >
-                      <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+          {/* Free Starter Strip */}
+          <div className="max-w-4xl mx-auto mb-6 bg-white rounded-2xl border border-emerald-200/90 p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                <Coins className="w-5 h-5" />
               </div>
-
-              <Link
-                href="/signup"
-                className="mt-8 w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-xs shadow-blue-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]"
-              >
-                <span>Start Free Now</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            {/* Tier 2: Pro (Growth) */}
-            <div className="bg-white rounded-3xl border-2 border-blue-600/90 p-7 sm:p-8 shadow-lg shadow-blue-500/5 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-extrabold text-slate-950">Pro</h3>
-                  <span className="text-xs font-bold text-blue-600">Early Access</span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  For multi-counter clinics, labs &amp; high-volume desks
+                <p className="text-sm font-extrabold text-slate-950">
+                  50 Free Starter Credits Included
                 </p>
+                <p className="text-xs text-slate-500">
+                  Includes printable QR standee, live counter dashboard &amp; 10 rush-hour grace tokens.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/signup"
+              className="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <span>Claim 50 Free Credits</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
 
-                <div className="mt-6 pb-6 border-b border-slate-100 flex items-baseline gap-1.5">
-                  <span className="font-mono tabular-nums text-4xl font-black text-slate-950">
-                    ₹{annualBilling ? '299' : '399'}
+          {/* 3 Pay-As-You-Go Credit Packs */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto items-stretch">
+            {CREDIT_PACKS.map((pack) => (
+              <div
+                key={pack.id}
+                className={`relative bg-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition ${
+                  pack.popular
+                    ? 'border-2 border-blue-600/90 shadow-lg shadow-blue-500/10'
+                    : 'border border-slate-200/90 shadow-xs'
+                }`}
+              >
+                {pack.popular && (
+                  <span className="absolute -top-3 left-6 inline-flex items-center gap-1 bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                    <Sparkles className="w-3 h-3" />
+                    Best Value
                   </span>
-                  <span className="text-xs font-semibold text-slate-400">
-                    / month {annualBilling ? '(billed yearly)' : ''}
-                  </span>
+                )}
+
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-extrabold text-slate-950">{pack.name}</h3>
+                    <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                      {pack.perTokenText}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">{pack.description}</p>
+
+                  <div className="mt-5 pb-5 border-b border-slate-100 flex items-baseline gap-1.5">
+                    <span className="font-mono tabular-nums text-4xl font-black text-slate-950">
+                      ₹{pack.priceInr}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-400">
+                      / {pack.credits.toLocaleString('en-IN')} credits
+                    </span>
+                  </div>
+
+                  <ul className="mt-5 space-y-2.5">
+                    {[
+                      `${pack.credits.toLocaleString('en-IN')} customer tokens`,
+                      'Credits never expire',
+                      '10 automatic grace tokens',
+                      'Instant UPI & Card top-up',
+                    ].map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-start gap-2 text-xs text-slate-600"
+                      >
+                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <ul className="mt-6 space-y-3">
-                  {[
-                    'Everything in Starter, plus:',
-                    'Multiple Counters & Staff Logins',
-                    'Automated WhatsApp Business API Alerts',
-                    'Custom Shop Logo on QR & Token Pass',
-                    'Daily Queue Analytics & Peak-Hour Reports',
-                  ].map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600"
-                    >
-                      <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+                <Link
+                  href="/signup"
+                  className={`mt-7 w-full py-3 px-4 font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.99] ${
+                    pack.popular
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/20'
+                      : 'bg-slate-950 hover:bg-slate-800 text-white'
+                  }`}
+                >
+                  <span>Start Free</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
-
-              <Link
-                href="/signup"
-                className="mt-8 w-full py-3 px-4 bg-slate-950 hover:bg-slate-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.99]"
-              >
-                <span>Start Free &amp; Lock Early Access</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>

@@ -21,19 +21,31 @@ export async function GET(_request, context) {
       return NextResponse.json({ error: 'Missing business slug.' }, { status: 400 });
     }
 
-    const { data: business, error: bizError } = await supabaseAdmin
+    let { data: business, error: bizError } = await supabaseAdmin
       .from('businesses')
-      .select('id, name, slug, category, avg_wait_mins, services, menu_or_info_url, is_active')
+      .select('id, name, slug, category, avg_wait_mins, services, menu_or_info_url, is_active, credits_balance')
       .eq('slug', slug)
       .maybeSingle();
+
+    if (bizError?.code === '42703') {
+      const fallback = await supabaseAdmin
+        .from('businesses')
+        .select('id, name, slug, category, avg_wait_mins, services, menu_or_info_url, is_active')
+        .eq('slug', slug)
+        .maybeSingle();
+      business = fallback.data;
+      bizError = fallback.error;
+    }
 
     if (bizError || !business) {
       return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
     }
 
+    const { credits_balance: creditsBalance, ...publicBusinessFields } = business;
     const safeBusiness = {
-      ...business,
+      ...publicBusinessFields,
       menu_or_info_url: sanitizeExternalUrl(business.menu_or_info_url),
+      isOutOfCredits: typeof creditsBalance === 'number' && creditsBalance <= -10,
     };
 
     const today = new Date().toISOString().split('T')[0];
