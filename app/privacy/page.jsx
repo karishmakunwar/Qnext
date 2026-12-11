@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ShieldCheck, Database, EyeOff, Trash2 } from 'lucide-react';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageSeo({
+  path: '/privacy',
   title: 'Privacy Policy — Qnext',
   description: 'How Qnext collects, uses, and protects your account and queue data.',
-};
+  keywords: ['Qnext privacy policy', 'queue data privacy', 'customer data protection'],
+});
 
 const PRIVACY_HIGHLIGHTS = [
   {

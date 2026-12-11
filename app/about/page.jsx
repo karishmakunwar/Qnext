@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import AboutWhyChooseSection from '@/components/AboutWhyChooseSection';
+import { pageSeo } from '@/lib/seo';
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,11 +22,18 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
-export const metadata = {
+export const metadata = pageSeo({
+  path: '/about',
   title: 'About Qnext — Smart Virtual Queue Management',
   description:
     'Learn how Qnext makes everyday queues smarter, simpler, and more convenient for customers and businesses.',
-};
+  keywords: [
+    'about Qnext',
+    'queue management company',
+    'virtual queue software India',
+    'digital queue platform',
+  ],
+});
 
 const STORY_PROBLEMS = [
   'Long waiting times with no clear estimate',

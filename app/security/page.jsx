@@ -10,11 +10,19 @@ import {
   UserCheck,
   CheckCircle2,
 } from 'lucide-react';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageSeo({
+  path: '/security',
   title: 'Security & Data Safety — Qnext',
   description: 'How Qnext protects business queues and customer phone numbers.',
-};
+  keywords: [
+    'Qnext security',
+    'queue data safety',
+    'row level security queue app',
+    'secure token system',
+  ],
+});
 
 const SECURITY_PILLARS = [
   {

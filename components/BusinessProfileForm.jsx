@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { COMMON_TIMEZONES } from '@/lib/businessDate';
 import {
   BUSINESS_CATEGORIES,
   checkSlugAvailability,
@@ -57,6 +58,11 @@ export default function BusinessProfileForm({ mode = 'create', user, initialBusi
     !initialIsPreset && initialRawCat !== 'other' ? initialRawCat : ''
   );
   const [avgWaitMins, setAvgWaitMins] = useState(initialBusiness?.avg_wait_mins || 15);
+  const [timezone, setTimezone] = useState(initialBusiness?.timezone || 'UTC');
+  const [resetTime, setResetTime] = useState(initialBusiness?.reset_time || '00:00');
+  const [retentionDays, setRetentionDays] = useState(
+    initialBusiness?.retention_days ? String(initialBusiness.retention_days) : ''
+  );
   const [services, setServices] = useState(
     initialBusiness?.services
       ? normalizeServicesList(initialBusiness.services)

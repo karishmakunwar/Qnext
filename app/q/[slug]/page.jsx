@@ -102,9 +102,9 @@ export default function JoinQueuePage() {
   const handleGetToken = async (e) => {
     e.preventDefault();
 
-    if (!name.trim()) return toast.error('Please enter your name');
-    if (!phone.trim() || phone.length < 10) {
-      return toast.error('Please enter a valid 10-digit WhatsApp number');
+    const cleanDigits = phone.replace(/\D/g, '');
+    if (phone.trim() && cleanDigits.length < 10) {
+      return toast.error('Please enter a valid 10-digit WhatsApp number or leave it blank');
     }
 
     try {

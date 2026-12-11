@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { normalizeServicesList } from '@/lib/businessConfig';
+import { getBusinessDate } from '@/lib/businessDate';
 
 const SAFE_TOKEN_COLUMNS =
-  'id, queue_id, business_id, token_number, customer_name, service_type, status, created_at';
+  'id, queue_id, business_id, branch_id, business_date, token_number, customer_name, service_type, status, created_at';
 
 // Flip to true when enabling paid credit limits
 const CREDITS_ENFORCEMENT_ENABLED = false;
@@ -43,14 +44,15 @@ export async function POST(request) {
     const customerName = (body?.customerName || '').trim();
     const rawPhone = (body?.phone || '').trim();
     const requestedService = (body?.serviceType || '').trim();
+    const branchId = body?.branchId || null;
     const isWalkin = Boolean(body?.isWalkin);
 
     if (!slug) {
       return NextResponse.json({ error: 'Missing business slug.' }, { status: 400 });
     }
-    if (!customerName || customerName.length > 80) {
+    if (customerName.length > 80) {
       return NextResponse.json(
-        { error: 'Please enter a valid name (1-80 characters).' },
+        { error: 'Name must be 80 characters or fewer.' },
         { status: 400 }
       );
     }
@@ -80,25 +82,32 @@ export async function POST(request) {
     }
 
     const cleanDigits = rawPhone.replace(/\D/g, '');
-    if (!isWalkin && cleanDigits.length < 10) {
+    if (rawPhone && cleanDigits.length < 10) {
       return NextResponse.json(
-        { error: 'Please enter a valid 10-digit WhatsApp number.' },
+        { error: 'Please enter a valid 10-digit WhatsApp number or leave it blank.' },
         { status: 400 }
       );
     }
 
-    const storedPhone = isWalkin
-      ? cleanDigits.length >= 10
-        ? cleanDigits.slice(-10)
-        : 'Walk-in (No Phone)'
-      : cleanDigits.slice(-10);
+    const storedPhone = cleanDigits.length >= 10 ? cleanDigits.slice(-10) : null;
+    const storedName = customerName || null;
 
     // 1. Lookup business
-    const { data: business, error: bizErr } = await supabaseAdmin
+    let { data: business, error: bizErr } = await supabaseAdmin
       .from('businesses')
-      .select('id, owner_id, name, slug, services, is_active')
+      .select('id, owner_id, name, slug, services, is_active, timezone, reset_time')
       .eq('slug', slug)
       .maybeSingle();
+
+    if (bizErr?.code === '42703') {
+      const fallback = await supabaseAdmin
+        .from('businesses')
+        .select('id, owner_id, name, slug, services, is_active')
+        .eq('slug', slug)
+        .maybeSingle();
+      business = fallback.data;
+      bizErr = fallback.error;
+    }
 
     if (bizErr || !business) {
       return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
@@ -123,29 +132,32 @@ export async function POST(request) {
       ? requestedService
       : allowedServices[0];
 
-    // 2. Lookup or create today's queue
-    const today = new Date().toISOString().split('T')[0];
-    let { data: queue } = await supabaseAdmin
+    // 2. Lookup or create today's queue using business timezone & reset_time
+    const today = getBusinessDate(business.timezone || 'UTC', business.reset_time || '00:00');
+    let queueQuery = supabaseAdmin
       .from('queues')
       .select('id, is_open, current_token')
       .eq('business_id', business.id)
-      .eq('date', today)
-      .maybeSingle();
+      .eq('date', today);
+
+    queueQuery = branchId ? queueQuery.eq('branch_id', branchId) : queueQuery.is('branch_id', null);
+    let { data: queue } = await queueQuery.maybeSingle();
 
     if (!queue) {
       const { data: createdQueue, error: createQErr } = await supabaseAdmin
         .from('queues')
-        .insert({ business_id: business.id, date: today, current_token: 0, is_open: true })
+        .insert({ business_id: business.id, branch_id: branchId, date: today, current_token: 0, is_open: true })
         .select('id, is_open, current_token')
         .single();
 
       if (createQErr) {
-        const { data: retryQ } = await supabaseAdmin
+        let retryQuery = supabaseAdmin
           .from('queues')
           .select('id, is_open, current_token')
           .eq('business_id', business.id)
-          .eq('date', today)
-          .maybeSingle();
+          .eq('date', today);
+        retryQuery = branchId ? retryQuery.eq('branch_id', branchId) : retryQuery.is('branch_id', null);
+        const { data: retryQ } = await retryQuery.maybeSingle();
         queue = retryQ;
       } else {
         queue = createdQueue;
@@ -163,8 +175,8 @@ export async function POST(request) {
       );
     }
 
-    // Prevent the same phone number from holding multiple active waiting tokens in today's queue
-    if (!isWalkin) {
+    // Prevent the same phone number from holding multiple active waiting tokens in today's queue (only when phone is provided)
+    if (!isWalkin && storedPhone) {
       const { data: existingActive } = await supabaseAdmin
         .from('tokens')
         .select('id, token_number')
@@ -213,9 +225,43 @@ export async function POST(request) {
       }
     }
 
-    // 4. Insert token with collision retry on unique(queue_id, token_number)
-    const maxAttempts = 5;
+    // 4. Atomic token generation via RPC, with collision-retry fallback
     try {
+      const { data: rpcTokens, error: rpcErr } = await supabaseAdmin.rpc('generate_daily_token', {
+        p_business_id: business.id,
+        p_branch_id: branchId,
+        p_business_date: today,
+        p_customer_name: storedName,
+        p_phone: storedPhone,
+        p_service_type: serviceType,
+      });
+
+      if (!rpcErr && Array.isArray(rpcTokens) && rpcTokens.length > 0) {
+        const insertedToken = rpcTokens[0];
+        if (creditConsumed) {
+          await supabaseAdmin
+            .from('credit_transactions')
+            .insert({
+              business_id: business.id,
+              amount: -1,
+              type: 'token_used',
+              note: `Token #${insertedToken.token_number}`,
+            })
+            .then(() => { })
+            .catch(() => { });
+        }
+        return NextResponse.json(
+          { token: insertedToken, remainingCredits },
+          { status: 201 }
+        );
+      }
+
+      const isMissingRpc = rpcErr && (rpcErr.code === 'PGRST202' || rpcErr.code === '42883');
+      if (rpcErr && !isMissingRpc) {
+        throw rpcErr;
+      }
+
+      const maxAttempts = 5;
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         const { data: lastTokens } = await supabaseAdmin
           .from('tokens')
@@ -232,8 +278,10 @@ export async function POST(request) {
           .insert({
             queue_id: queue.id,
             business_id: business.id,
+            branch_id: branchId,
+            business_date: today,
             token_number: nextTokenNumber,
-            customer_name: customerName,
+            customer_name: storedName,
             phone: storedPhone,
             service_type: serviceType,
             status: 'waiting',

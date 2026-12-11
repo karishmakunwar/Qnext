@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, FileText, CheckCircle2, ShieldAlert, Scale } from 'lucide-react';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageSeo({
+  path: '/terms',
   title: 'Terms of Service — Qnext',
   description: 'Terms and conditions for using Qnext virtual queue management.',
-};
+  keywords: ['Qnext terms of service', 'queue app terms', 'fair use policy'],
+});
 
 const TERMS_SUMMARY = [
   {

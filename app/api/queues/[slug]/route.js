@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { sanitizeExternalUrl } from '@/lib/businessConfig';
+import { getBusinessDate } from '@/lib/businessDate';
 
 /**
  * Public safe queue summary endpoint for /q/[slug].
@@ -23,7 +24,7 @@ export async function GET(_request, context) {
 
     let { data: business, error: bizError } = await supabaseAdmin
       .from('businesses')
-      .select('id, name, slug, category, avg_wait_mins, services, menu_or_info_url, is_active, credits_balance')
+      .select('id, name, slug, category, avg_wait_mins, services, menu_or_info_url, is_active, credits_balance, timezone, reset_time')
       .eq('slug', slug)
       .maybeSingle();
 
@@ -48,11 +49,12 @@ export async function GET(_request, context) {
       isOutOfCredits: false,
     };
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = getBusinessDate(business.timezone || 'UTC', business.reset_time || '00:00');
     let { data: queue } = await supabaseAdmin
       .from('queues')
       .select('id, current_token, is_open, date')
       .eq('business_id', business.id)
+      .is('branch_id', null)
       .eq('date', today)
       .maybeSingle();
 
