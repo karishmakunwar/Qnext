@@ -131,7 +131,7 @@ export default function LandingPage() {
   const activePoints = isBefore ? selectedIndustry.before : selectedIndustry.after;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
 
       {/* 1. Global Sticky Navbar */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
@@ -158,10 +158,10 @@ export default function LandingPage() {
           {/* Dual Action Buttons */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link
-              href="/dashboard"
+              href="/login"
               className="text-[11px] sm:text-xs font-semibold text-[#172554]/80 hover:text-[#172554] px-2 sm:px-3 py-2 rounded-lg transition whitespace-nowrap"
             >
-              Staff Portal
+              Login
             </Link>
             <Link
               href="/signup"
@@ -258,11 +258,11 @@ export default function LandingPage() {
 
             {/* Right Column: Clean Hero Image */}
             <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden border border-[#C7D2FE] bg-white shadow-2xl shadow-indigo-950/10">
+              <div className="relative rounded-xl overflow-hidden border border-[#C7D2FE] bg-white shadow-2xl shadow-indigo-950/10">
                 <img
                   src="/Modern Salon QR Queue Experience.png"
                   alt="Modern Counter QR Queue Experience"
-                  className="w-full h-auto object-cover rounded-3xl"
+                  className="w-full h-auto object-cover rounded-xl"
                 />
               </div>
             </div>
@@ -666,46 +666,57 @@ export default function LandingPage() {
       </section>
 
       {/* 7. Official shadcn Accordion FAQ Section */}
-      <section id="faq" className="py-20 bg-white border-t border-slate-200/80">
+      <section id="faq" className="py-20 bg-white border-t border-[#E0E7FF]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 
-          <div className="text-center mb-12">
-            <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+          <div className="text-center mb-10 sm:mb-12">
+            <span className="text-xs font-extrabold text-[#2563EB] uppercase tracking-widest bg-[#E0E7FF]/70 px-3 py-1 rounded-full border border-[#C7D2FE]">
               Got Questions?
             </span>
-            <h2 className="text-3xl font-black text-slate-950 tracking-tight mt-3">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#172554] tracking-tight mt-3">
               Frequently Asked Questions
             </h2>
-            <p className="text-sm text-slate-500 mt-2">
+            <p className="text-sm text-[#172554]/70 mt-2">
               Everything you need to know about setting up Qnext at your counter.
             </p>
           </div>
 
-          {/* Official Radix/shadcn Accordion */}
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs">
-            <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
-              {FAQS.map((faq) => (
-                <AccordionItem key={faq.id} value={faq.id}>
-                  <AccordionTrigger className="text-left font-extrabold text-slate-900 hover:text-blue-600">
-                    {faq.q}
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    {faq.a}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
+          {/* Individual Styled FAQ Cards */}
+          <Accordion type="single" collapsible defaultValue="item-1" className="w-full space-y-3">
+            {FAQS.map((faq, idx) => (
+              <AccordionItem
+                key={faq.id}
+                value={faq.id}
+                className="bg-[#F0F4FF]/50 border border-[#E0E7FF] rounded-2xl px-5 sm:px-6 data-[state=open]:bg-white data-[state=open]:border-[#C7D2FE] data-[state=open]:shadow-sm transition-all"
+              >
+                <AccordionTrigger className="text-left font-extrabold text-sm sm:text-base text-[#172554] hover:text-[#2563EB] hover:no-underline py-4">
+                  <span className="flex items-center gap-3 pr-2">
+                    <span className="font-mono text-xs font-black text-[#2563EB] shrink-0">
+                      0{idx + 1}
+                    </span>
+                    <span>{faq.q}</span>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="text-xs sm:text-sm text-[#172554]/75 leading-relaxed pb-4 pl-7">
+                  {faq.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
 
           {/* Final CTA Banner */}
-          <div className="mt-12 p-8 bg-white border border-slate-200 rounded-3xl shadow-xs text-center flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-left">
-              <h3 className="font-extrabold text-base text-slate-900">Ready to digitize your front counter?</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Start with ₹0 upfront cost. Instant QR standee download.</p>
+          <div className="mt-10 p-6 sm:p-8 bg-gradient-to-r from-[#F0F4FF] via-white to-[#E0E7FF]/60 border border-[#C7D2FE] rounded-3xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="font-black text-base sm:text-lg text-[#172554]">
+                Ready to digitize your front counter?
+              </h3>
+              <p className="text-xs sm:text-sm text-[#172554]/70 mt-0.5">
+                Start with ₹0 upfront cost. Instant QR standee download.
+              </p>
             </div>
             <Link
               href="/signup"
-              className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-blue-500/20 transition active:scale-[0.98] text-center shrink-0"
+              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:opacity-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-indigo-500/20 transition active:scale-[0.98] text-center shrink-0 whitespace-nowrap"
             >
               Get Free QR Kit →
             </Link>
@@ -714,22 +725,114 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 8. Minimal Clean Footer */}
-      <footer className="bg-slate-50 border-t border-slate-200 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link href="/" className="flex items-center">
-            <img
-              src="/qnext.jpeg"
-              alt="Qnext"
-              className="h-9 w-auto object-contain mix-blend-multiply select-none"
-            />
-          </Link>
-          <div className="flex items-center gap-4 text-xs text-slate-400 font-medium">
-            <Link href="/privacy" className="hover:text-slate-700 transition">
-              Privacy Policy
-            </Link>
-            <span>•</span>
-            <p>&copy; {new Date().getFullYear()} Qnext. Built for modern Indian counter businesses.</p>
+      {/* 8. Trustworthy Dark Navy Footer */}
+      <footer className="bg-[#172554] text-slate-300 pt-14 pb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
+            {/* Brand & Trust */}
+            <div className="lg:col-span-5 space-y-4">
+              <Link href="/" className="inline-flex items-center">
+                <span className="text-2xl font-black tracking-tight text-white">
+                  Q<span className="text-sky-400">next</span>
+                </span>
+              </Link>
+              <p className="text-xs sm:text-sm text-slate-300/85 max-w-sm leading-relaxed">
+                Smart QR virtual queue management for Indian salons, clinics, cafes, and service counters. Zero app download required.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/10 text-white px-2.5 py-1 rounded-full border border-white/15">
+                  <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+                  Row-Level Security
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/10 text-white px-2.5 py-1 rounded-full border border-white/15">
+                  <QrCode className="w-3.5 h-3.5 text-sky-400" />
+                  HTTPS Encrypted
+                </span>
+              </div>
+            </div>
+
+            {/* Product */}
+            <div className="lg:col-span-2 space-y-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-white">
+                Product
+              </p>
+              <ul className="space-y-2 text-xs">
+                <li>
+                  <Link href="/q/demo-salon" className="hover:text-white transition">
+                    Live Customer Demo
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/signup" className="hover:text-white transition">
+                    Get Free QR Kit
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/login" className="hover:text-white transition">
+                    Staff Portal
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Company & Trust */}
+            <div className="lg:col-span-3 space-y-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-white">
+                Trust &amp; Legal
+              </p>
+              <ul className="space-y-2 text-xs">
+                <li>
+                  <Link href="/about" className="hover:text-white transition">
+                    About Qnext
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/security" className="hover:text-white transition">
+                    Security &amp; Data Safety
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy" className="hover:text-white transition">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="hover:text-white transition">
+                    Terms of Service
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Support */}
+            <div className="lg:col-span-2 space-y-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-white">
+                Support
+              </p>
+              <ul className="space-y-2 text-xs">
+                <li>
+                  <a
+                    href="mailto:qnext055@gmail.com"
+                    className="hover:text-white transition break-all"
+                  >
+                    Email Support
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq" className="hover:text-white transition">
+                    Help &amp; FAQ
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <p>&copy; {new Date().getFullYear()} Qnext Technologies. Built for modern Indian counters.</p>
+            <span className="inline-flex items-center gap-2 text-emerald-300 font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              All Systems Operational
+            </span>
           </div>
         </div>
       </footer>
