@@ -4,7 +4,20 @@
 
 :root {
   --background: #f8fafc;
-  --foreground: #0f172a;
+  --foreground: #172554;
+  --qnext-primary: #2563EB;
+  --qnext-indigo: #4F46E5;
+  --qnext-navy: #172554;
+  --qnext-hero-bg: #F0F4FF;
+  --qnext-wave-soft: #E0E7FF;
+  --qnext-wave-lavender: #C7D2FE;
+  --qnext-surface: #FFFFFF;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {

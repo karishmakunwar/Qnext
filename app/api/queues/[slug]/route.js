@@ -41,11 +41,11 @@ export async function GET(_request, context) {
       return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
     }
 
-    const { credits_balance: creditsBalance, ...publicBusinessFields } = business;
+    const { credits_balance: _creditsBalance, ...publicBusinessFields } = business;
     const safeBusiness = {
       ...publicBusinessFields,
       menu_or_info_url: sanitizeExternalUrl(business.menu_or_info_url),
-      isOutOfCredits: typeof creditsBalance === 'number' && creditsBalance <= -10,
+      isOutOfCredits: false,
     };
 
     const today = new Date().toISOString().split('T')[0];

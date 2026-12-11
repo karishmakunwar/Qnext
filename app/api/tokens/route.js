@@ -5,6 +5,9 @@ import { normalizeServicesList } from '@/lib/businessConfig';
 const SAFE_TOKEN_COLUMNS =
   'id, queue_id, business_id, token_number, customer_name, service_type, status, created_at';
 
+// Flip to true when enabling paid credit limits
+const CREDITS_ENFORCEMENT_ENABLED = false;
+
 // Simple per-instance sliding-window rate limiter for public token joins
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
@@ -182,31 +185,32 @@ export async function POST(request) {
       }
     }
 
-    // 3. Atomically consume 1 credit (with 10 grace credits buffer) before creating token
+    // 3. Atomically consume 1 credit when credit enforcement is enabled
     let creditConsumed = false;
     let remainingCredits = null;
-    const { data: newCreditBalance, error: creditErr } = await supabaseAdmin.rpc(
-      'consume_business_credit',
-      { p_business_id: business.id, p_grace_limit: 10 }
-    );
-
-    if (creditErr) {
-      // Allow graceful operation if Phase 3 SQL migration hasn't been applied yet
-      const isMissingRpc = creditErr.code === 'PGRST202' || creditErr.code === '42883';
-      if (!isMissingRpc) {
-        throw creditErr;
-      }
-    } else if (newCreditBalance === null || newCreditBalance === undefined) {
-      return NextResponse.json(
-        {
-          error: 'This queue has reached its token limit. Please check with the counter staff.',
-          code: 'OUT_OF_CREDITS',
-        },
-        { status: 402 }
+    if (CREDITS_ENFORCEMENT_ENABLED) {
+      const { data: newCreditBalance, error: creditErr } = await supabaseAdmin.rpc(
+        'consume_business_credit',
+        { p_business_id: business.id, p_grace_limit: 10 }
       );
-    } else {
-      creditConsumed = true;
-      remainingCredits = newCreditBalance;
+
+      if (creditErr) {
+        const isMissingRpc = creditErr.code === 'PGRST202' || creditErr.code === '42883';
+        if (!isMissingRpc) {
+          throw creditErr;
+        }
+      } else if (newCreditBalance === null || newCreditBalance === undefined) {
+        return NextResponse.json(
+          {
+            error: 'This queue has reached its token limit. Please check with the counter staff.',
+            code: 'OUT_OF_CREDITS',
+          },
+          { status: 402 }
+        );
+      } else {
+        creditConsumed = true;
+        remainingCredits = newCreditBalance;
+      }
     }
 
     // 4. Insert token with collision retry on unique(queue_id, token_number)
@@ -247,8 +251,8 @@ export async function POST(request) {
                 type: 'token_used',
                 note: `Token #${insertedToken.token_number}`,
               })
-              .then(() => {})
-              .catch(() => {});
+              .then(() => { })
+              .catch(() => { });
           }
           return NextResponse.json(
             { token: insertedToken, remainingCredits },
@@ -273,7 +277,7 @@ export async function POST(request) {
       if (creditConsumed) {
         await supabaseAdmin
           .rpc('refund_business_credit', { p_business_id: business.id })
-          .catch(() => {});
+          .catch(() => { });
       }
       throw insertLoopErr;
     }

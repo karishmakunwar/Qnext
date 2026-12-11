@@ -523,29 +523,6 @@ export default function StaffDashboard() {
 
           {/* Desktop & Tablet Actions */}
           <div className="hidden md:flex items-center gap-2 shrink-0">
-            {typeof business?.credits_balance === 'number' && (
-              <Link
-                href="/dashboard/billing"
-                title="View credits & top-up packs"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold border transition hover:opacity-90 ${
-                  business.credits_balance <= 0
-                    ? 'bg-rose-50 border-rose-200 text-rose-700'
-                    : business.credits_balance <= 10
-                      ? 'bg-amber-50 border-amber-200 text-amber-800'
-                      : 'bg-emerald-50/70 border-emerald-200/80 text-emerald-700'
-                }`}
-              >
-                <Coins className="w-3.5 h-3.5" />
-                <span>
-                  {business.credits_balance > 0
-                    ? `${business.credits_balance} Credits`
-                    : business.credits_balance > -10
-                      ? `Grace (${10 + business.credits_balance}/10)`
-                      : '0 Credits'}
-                </span>
-              </Link>
-            )}
-
             <button
               type="button"
               onClick={handleToggleQueueOpen}
@@ -675,15 +652,6 @@ export default function StaffDashboard() {
                 )}
               </button>
 
-              <Link
-                href="/dashboard/billing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50"
-              >
-                <Coins className="w-4 h-4 text-emerald-600" />
-                <span>Credits &amp; Billing</span>
-              </Link>
-
               <button
                 type="button"
                 onClick={() => {
@@ -705,36 +673,6 @@ export default function StaffDashboard() {
         className={`flex-1 max-w-7xl mx-auto w-full px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 md:pb-10 space-y-4 sm:space-y-5 ${createdWalkinToken ? 'print:hidden' : ''
           }`}
       >
-        {/* Low / Grace Credits Warning Banner */}
-        {typeof business?.credits_balance === 'number' && business.credits_balance <= 10 && (
-          <div
-            className={`rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
-              business.credits_balance <= -10
-                ? 'bg-rose-50 border-rose-200 text-rose-900'
-                : business.credits_balance <= 0
-                  ? 'bg-amber-50 border-amber-200 text-amber-900'
-                  : 'bg-blue-50/80 border-blue-200 text-blue-900'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <Coins className="w-4 h-4 shrink-0" />
-              <p className="font-semibold">
-                {business.credits_balance <= -10
-                  ? 'All credits & 10 grace tokens used. New customer tokens are paused until credits are added.'
-                  : business.credits_balance <= 0
-                    ? `0 credits left — using grace buffer (${10 + business.credits_balance} of 10 grace tokens remaining so your counter keeps running).`
-                    : `Low credit balance: ${business.credits_balance} credits remaining (1 token = 1 credit).`}
-              </p>
-            </div>
-            <Link
-              href="/dashboard/billing"
-              className="font-bold whitespace-nowrap underline hover:opacity-80"
-            >
-              Recharge Credits →
-            </Link>
-          </div>
-        )}
-
         {/* Welcome Banner Card with QNext Counter Photo */}
         <section
           aria-label="Business overview banner"

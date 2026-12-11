@@ -8,7 +8,7 @@ import {
   Scissors, Stethoscope, Utensils, Wrench, ChevronRight,
   TrendingUp, MessageSquare, CheckCircle2, XCircle, Coins
 } from 'lucide-react';
-import { CREDIT_PACKS } from '@/lib/billingPacks';
+
 import {
   Accordion,
   AccordionContent,
@@ -40,7 +40,7 @@ const FAQS = [
   {
     id: 'item-5',
     q: 'Is there any monthly subscription or upfront hardware cost?',
-    a: 'No monthly subscription or hardware required. Every new business gets 50 free starter credits (1 token = 1 credit) plus 10 rush-hour grace tokens. When you need more, simply top up with pay-as-you-go credit packs starting at ₹99.'
+    a: 'Zero cost! Qnext is completely free with unlimited tokens during Early Access. You can run the entire system on any phone, tablet, or laptop without buying extra hardware.'
   }
 ];
 
@@ -49,7 +49,11 @@ const INDUSTRY_BLUEPRINTS = [
     id: 'salon',
     title: 'Salons & Spas',
     subtitle: 'Styling & Grooming',
+    summary: 'Manage customer flow effortlessly, even during weekend rush.',
     icon: Scissors,
+    iconBg: 'bg-blue-50 text-blue-600',
+    image: '/Modern Salon QR Queue Experience.png',
+    beforeImage: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
     before: [
       'Crowded waiting sofas and frustrated walk-ins staring at chairs.',
       'Receptionists interrupted every 5 mins asking about wait times.',
@@ -63,7 +67,11 @@ const INDUSTRY_BLUEPRINTS = [
     id: 'clinic',
     title: 'Diagnostic Labs & Clinics',
     subtitle: 'Healthcare Flow',
+    summary: 'Keep waiting rooms calm with fair, chronological token calls.',
     icon: Stethoscope,
+    iconBg: 'bg-emerald-50 text-emerald-600',
+    image: '/Salon QR Check-In and Queue Tracking.png',
+    beforeImage: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80',
     before: [
       'Paper registers and cramped rooms full of anxious patients.',
       'Manual name calling causing missed turns and counter disputes.',
@@ -77,7 +85,11 @@ const INDUSTRY_BLUEPRINTS = [
     id: 'cafe',
     title: 'Cafes & QSR Counters',
     subtitle: 'Tables & Pickups',
+    summary: 'Turn tables faster and stop walk-aways with live wait times.',
     icon: Utensils,
+    iconBg: 'bg-amber-50 text-amber-600',
+    image: '/customer-mobile-pass.png',
+    beforeImage: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
     before: [
       'Customers blocking the entrance waiting for a 4-seater table.',
       'Walk-aways because nobody knows the real waiting duration.',
@@ -91,7 +103,11 @@ const INDUSTRY_BLUEPRINTS = [
     id: 'service',
     title: 'Service Centers',
     subtitle: 'Counter Control',
+    summary: 'Eliminate drop-off arguments with transparent live queue tracking.',
     icon: Wrench,
+    iconBg: 'bg-violet-50 text-violet-600',
+    image: '/login-counter.jpg',
+    beforeImage: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
     before: [
       'Arguments at drop-off counters over who arrived earlier.',
       'Long physical queues during peak weekend repair hours.',
@@ -106,121 +122,135 @@ const INDUSTRY_BLUEPRINTS = [
 export default function LandingPage() {
   const [demoSlug, setDemoSlug] = useState('demo-salon');
   const [globalView, setGlobalView] = useState('after');
-  const [cardModes, setCardModes] = useState({
-    salon: 'after',
-    clinic: 'after',
-    cafe: 'after',
-    service: 'after',
-  });
+  const [activeIndustry, setActiveIndustry] = useState('salon');
 
-  const handleGlobalModeChange = (mode) => {
-    setGlobalView(mode);
-    setCardModes({
-      salon: mode,
-      clinic: mode,
-      cafe: mode,
-      service: mode,
-    });
-  };
-
-  const toggleSingleCard = (id) => {
-    setCardModes((prev) => ({
-      ...prev,
-      [id]: prev[id] === 'after' ? 'before' : 'after',
-    }));
-  };
+  const selectedIndustry =
+    INDUSTRY_BLUEPRINTS.find((item) => item.id === activeIndustry) || INDUSTRY_BLUEPRINTS[0];
+  const SelectedIcon = selectedIndustry.icon;
+  const isBefore = globalView === 'before';
+  const activePoints = isBefore ? selectedIndustry.before : selectedIndustry.after;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
 
       {/* 1. Global Sticky Navbar */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
 
           {/* Brand Wordmark */}
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex items-center shrink-0">
             <img
               src="/qnext.jpeg"
               alt="Qnext"
-              className="h-10 sm:h-11 w-auto object-contain mix-blend-multiply select-none"
+              className="h-8 sm:h-11 w-auto object-contain mix-blend-multiply select-none"
             />
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 text-xs font-semibold text-slate-600">
-            <a href="#two-sided" className="hover:text-blue-600 transition">Two-Sided Sync</a>
-            <a href="#how-it-works" className="hover:text-blue-600 transition">How It Works</a>
-            <a href="#industries" className="hover:text-blue-600 transition">Industry Solutions</a>
-            <a href="#pricing" className="hover:text-blue-600 transition">Pricing</a>
-            <a href="#faq" className="hover:text-blue-600 transition">FAQ</a>
+          <nav className="hidden md:flex items-center gap-8 text-xs font-semibold text-[#172554]/75">
+            <a href="#two-sided" className="hover:text-[#2563EB] transition">Two-Sided Sync</a>
+            <a href="#how-it-works" className="hover:text-[#2563EB] transition">How It Works</a>
+            <a href="#industries" className="hover:text-[#2563EB] transition">Industry Solutions</a>
+            <a href="#pricing" className="hover:text-[#2563EB] transition">Pricing</a>
+            <a href="#faq" className="hover:text-[#2563EB] transition">FAQ</a>
           </nav>
 
           {/* Dual Action Buttons */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link
               href="/dashboard"
-              className="text-xs font-semibold text-slate-700 hover:text-slate-950 px-3 py-2 rounded-lg transition"
+              className="text-[11px] sm:text-xs font-semibold text-[#172554]/80 hover:text-[#172554] px-2 sm:px-3 py-2 rounded-lg transition whitespace-nowrap"
             >
               Staff Portal
             </Link>
             <Link
               href="/signup"
-              className="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl shadow-xs shadow-blue-500/20 transition active:scale-[0.98] flex items-center gap-1.5"
+              className="text-[11px] sm:text-xs font-bold bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:opacity-95 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-md shadow-indigo-500/20 transition active:scale-[0.98] flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
             >
-              <span>Get Free QR Kit</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span className="sm:hidden">Free QR Kit</span>
+              <span className="hidden sm:inline">Get Free QR Kit</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
           </div>
 
         </div>
       </header>
 
-      {/* 2. Hero Section */}
-      <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 2. Hero Section with Light Blue-Lavender Background & Abstract SVG Waves */}
+      <section className="relative bg-[#F0F4FF] pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
+        {/* Subtle Overlapping Organic SVG Wave Layers */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
+        >
+          {/* Back Lavender-Blue Rolling Wave */}
+          <svg
+            viewBox="0 0 1440 640"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full"
+          >
+            <path
+              d="M0,192 C240,96 420,280 720,210 C1020,140 1220,40 1440,120 L1440,640 L0,640 Z"
+              fill="#E0E7FF"
+              fillOpacity="0.65"
+            />
+            <path
+              d="M0,360 C320,250 560,440 900,330 C1140,250 1310,290 1440,240 L1440,640 L0,640 Z"
+              fill="#C7D2FE"
+              fillOpacity="0.45"
+            />
+            <path
+              d="M0,510 C380,430 740,560 1120,470 C1280,435 1380,455 1440,480 L1440,640 L0,640 Z"
+              fill="#FFFFFF"
+              fillOpacity="0.7"
+            />
+          </svg>
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
 
             {/* Left Column: The Pitch */}
             <div className="lg:col-span-6 space-y-6">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-950 tracking-tight leading-[1.12]">
-                Replace Waiting Lines with <span className="text-blue-600">Smart QR Tokens</span>.
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#172554] tracking-tight leading-[1.12]">
+                Replace Waiting Lines with <span className="text-[#2563EB]">Smart QR Tokens</span>.
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+              <p className="text-base sm:text-lg text-[#172554]/75 max-w-xl leading-relaxed">
                 Eliminate physical crowding at your front counter. Walk-in customers scan a counter QR, receive live WhatsApp turn updates, while staff advances the queue in 1-click.
               </p>
 
               {/* Interactive Demo Generator Bar */}
               <div className="pt-2">
-                <div className="p-2 sm:p-2.5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
+                <div className="p-2 sm:p-2.5 bg-white border border-[#C7D2FE] rounded-2xl shadow-md shadow-indigo-500/5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
                   <div className="flex-1 px-3 py-1 flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
+                    <Building2 className="w-4 h-4 text-[#4F46E5]/70 shrink-0" />
                     <input
                       type="text"
                       value={demoSlug}
                       onChange={(e) => setDemoSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
                       placeholder="Enter business handle (e.g. royal-salon)"
-                      className="w-full text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                      className="w-full text-xs sm:text-sm font-semibold text-[#172554] placeholder:text-slate-400 focus:outline-none"
                     />
                   </div>
                   <Link
                     href={`/q/${demoSlug || 'demo-salon'}`}
-                    className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl transition text-center flex items-center justify-center gap-1.5 shrink-0"
+                    className="px-5 py-3 bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:opacity-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-indigo-500/25 transition text-center flex items-center justify-center gap-1.5 shrink-0"
                   >
                     <span>Test Customer View</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#172554]/70">
                   <span className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-blue-600" /> Free Printable Standee
+                    <Check className="w-3.5 h-3.5 text-[#2563EB]" /> Free Printable Standee
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-blue-600" /> Zero Upfront Cost
+                    <Check className="w-3.5 h-3.5 text-[#2563EB]" /> Zero Upfront Cost
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-blue-600" /> 2-Minute Setup
+                    <Check className="w-3.5 h-3.5 text-[#2563EB]" /> 2-Minute Setup
                   </span>
                 </div>
               </div>
@@ -228,7 +258,7 @@ export default function LandingPage() {
 
             {/* Right Column: Clean Hero Image */}
             <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-xl">
+              <div className="relative rounded-3xl overflow-hidden border border-[#C7D2FE] bg-white shadow-2xl shadow-indigo-950/10">
                 <img
                   src="/Modern Salon QR Queue Experience.png"
                   alt="Modern Counter QR Queue Experience"
@@ -242,14 +272,14 @@ export default function LandingPage() {
       </section>
 
       {/* 3. The Complete Two-Sided System */}
-      <section id="two-sided" className="py-20 bg-white border-y border-slate-200/80">
+      <section id="two-sided" className="py-20 bg-white border-y border-[#E0E7FF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+            <span className="text-xs font-extrabold text-[#2563EB] uppercase tracking-widest bg-[#E0E7FF]/70 px-3 py-1 rounded-full border border-[#C7D2FE]">
               Realtime Synchronization
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-3">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#172554] tracking-tight mt-3">
               The Complete Two-Sided System — In Perfect Sync
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
@@ -257,51 +287,71 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
 
-            {/* Side A: Customer Mobile Experience */}
-            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
-              <div className="flex items-center gap-2 pb-4 border-b border-slate-200">
-                <Smartphone className="w-5 h-5 text-blue-600" />
-                <h3 className="font-extrabold text-base text-slate-900">Customer Mobile Experience</h3>
-              </div>
+            {/* Side A: Customer Mobile Experience (Full-Bleed Image + Text Overlay) */}
+            <div className="group relative rounded-2xl overflow-hidden h-[360px] sm:h-[420px] shadow-xl shadow-slate-900/10 border border-slate-200/80">
+              <img
+                src="/customer-mobile-pass.png"
+                alt="Customer conveniently checking live token pass on smartphone"
+                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/20" />
 
-              {/* Customer Pass Image */}
-              <div className="mt-5 rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-xs">
-                <img
-                  src="/customer-mobile-pass.png"
-                  alt="Customer conveniently checking live token pass on smartphone"
-                  className="w-full h-72 sm:h-80 object-cover"
-                />
-              </div>
+              <div className="absolute bottom-5 left-5 right-5 space-y-3">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                    Customers see their live turn
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-200/90 mt-0.5">
+                    No app needed — opens right in their phone browser.
+                  </p>
+                </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center text-xs font-semibold text-slate-600">
-                <div className="bg-white p-2.5 rounded-xl border border-slate-200">Zero App Install</div>
-                <div className="bg-white p-2.5 rounded-xl border border-slate-200">Live Number Sync</div>
-                <div className="bg-white p-2.5 rounded-xl border border-slate-200">WhatsApp Alert</div>
+                <div className="flex flex-wrap gap-2 text-[11px] font-bold text-white">
+                  <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md border border-white/20">
+                    Zero App Install
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md border border-white/20">
+                    Live Number Sync
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md border border-white/20">
+                    WhatsApp Alert
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Side B: Staff Reception Console */}
-            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
-              <div className="flex items-center gap-2 pb-4 border-b border-slate-200">
-                <Laptop className="w-5 h-5 text-blue-600" />
-                <h3 className="font-extrabold text-base text-slate-900">Staff Control Counter</h3>
-              </div>
+            {/* Side B: Staff Reception Console (Full-Bleed Image + Text Overlay) */}
+            <div className="group relative rounded-2xl overflow-hidden h-[360px] sm:h-[420px] shadow-xl shadow-slate-900/10 border border-slate-200/80">
+              <img
+                src="https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80"
+                alt="Front desk receptionist managing live queue dashboard on counter"
+                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/20" />
 
-              {/* Real Clean Receptionist Front Counter Image */}
-              <div className="mt-5 rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-xs">
-                <img
-                  src="https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1000&q=80"
-                  alt="Front desk receptionist managing live queue dashboard on counter"
-                  className="w-full h-72 sm:h-80 object-cover"
-                />
-              </div>
+              <div className="absolute bottom-5 left-5 right-5 space-y-3">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                    Staff call the next person in 1 click
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-200/90 mt-0.5">
+                    Add walk-ins easily and keep your front desk calm.
+                  </p>
+                </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center text-xs font-semibold text-slate-600">
-                <div className="bg-white p-2.5 rounded-xl border border-slate-200">1-Click Calling</div>
-                <div className="bg-white p-2.5 rounded-xl border border-slate-200">Add Walk-Ins</div>
-                <div className="bg-white p-2.5 rounded-xl border border-slate-200">Audio Chimes</div>
+                <div className="flex flex-wrap gap-2 text-[11px] font-bold text-white">
+                  <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md border border-white/20">
+                    1-Click Calling
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md border border-white/20">
+                    Add Walk-Ins
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md border border-white/20">
+                    Audio Chimes
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -310,14 +360,14 @@ export default function LandingPage() {
       </section>
 
       {/* 4. Up & Running in 2 Minutes */}
-      <section id="how-it-works" className="py-20 bg-slate-50">
+      <section id="how-it-works" className="py-20 bg-[#F0F4FF]/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+            <span className="text-xs font-extrabold text-[#2563EB] uppercase tracking-widest bg-[#E0E7FF]/70 px-3 py-1 rounded-full border border-[#C7D2FE]">
               Simple 3-Step Flow
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-3">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#172554] tracking-tight mt-3">
               Up & Running at Your Front Desk in 2 Minutes
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2">
@@ -403,219 +453,214 @@ export default function LandingPage() {
       {/* 5. Built for Counter-Driven Walk-In Businesses */}
       <section id="industries" className="py-20 bg-white border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
-              Vertical Blueprints
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+            <span className="text-xs font-extrabold text-[#2563EB] uppercase tracking-widest bg-[#E0E7FF]/70 px-3 py-1 rounded-full border border-[#C7D2FE]">
+              Industry Solutions
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-3">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#172554] tracking-tight mt-3">
               Built for Counter-Driven Walk-In Businesses
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Switch between modes below to compare everyday counter pain points with Qnext.
+              Smarter queue management across every industry.
             </p>
 
             {/* Clean Segmented Switch */}
             <div className="mt-6 inline-flex items-center p-1 bg-slate-100 border border-slate-200 rounded-xl">
               <button
                 type="button"
-                onClick={() => handleGlobalModeChange('before')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${globalView === 'before'
+                onClick={() => setGlobalView('before')}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  isBefore
                     ? 'bg-white text-slate-950 shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
-                  }`}
+                }`}
               >
                 Without Qnext
               </button>
               <button
                 type="button"
-                onClick={() => handleGlobalModeChange('after')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${globalView === 'after'
+                onClick={() => setGlobalView('after')}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  !isBefore
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
-                  }`}
+                }`}
               >
                 With Qnext
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {INDUSTRY_BLUEPRINTS.map((item) => {
-              const Icon = item.icon;
-              const isBefore = cardModes[item.id] === 'before';
-              const points = isBefore ? item.before : item.after;
-
-              return (
-                <div
-                  key={item.id}
-                  className={`p-6 rounded-2xl border transition-all flex flex-col justify-between ${isBefore
-                      ? 'bg-slate-50 border-slate-200'
-                      : 'bg-gradient-to-b from-blue-50/60 to-white border-blue-200/80 hover:border-blue-400 shadow-sm shadow-blue-500/5'
+          {/* Interactive 2-Column Industry Showcase */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+            {/* Left: 4 Clickable Industry Selector Cards */}
+            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              {INDUSTRY_BLUEPRINTS.map((item) => {
+                const Icon = item.icon;
+                const isSelected = item.id === activeIndustry;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveIndustry(item.id)}
+                    className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                      isSelected
+                        ? 'bg-blue-50/60 border-blue-500 shadow-sm shadow-blue-500/10'
+                        : 'bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/70'
                     }`}
-                >
-                  <div>
-                    <div className="flex items-center gap-3 mb-4">
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition ${isBefore
-                            ? 'bg-slate-200/80 text-slate-600'
-                            : 'bg-blue-600 text-white shadow-sm shadow-blue-500/25'
-                          }`}
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${item.iconBg}`}
                       >
                         <Icon className="w-5 h-5" />
                       </div>
-                      <div>
-                        <h3 className="font-extrabold text-sm text-slate-950 leading-tight">{item.title}</h3>
-                        <p
-                          className={`text-[11px] font-semibold mt-0.5 ${isBefore ? 'text-slate-400' : 'text-blue-600'
-                            }`}
-                        >
+                      <div className="min-w-0">
+                        <h3 className="font-extrabold text-sm text-slate-950 truncate">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs font-medium text-slate-500 truncate">
                           {item.subtitle}
                         </p>
                       </div>
                     </div>
-
-                    <ul
-                      className={`space-y-2.5 pt-3 border-t ${isBefore ? 'border-slate-200/70' : 'border-blue-100'
-                        }`}
-                    >
-                      {points.map((pt) => (
-                        <li key={pt} className="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
-                          {isBefore ? (
-                            <XCircle className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                          ) : (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
-                          )}
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Unmistakable Clickable Button */}
-                  <button
-                    type="button"
-                    onClick={() => toggleSingleCard(item.id)}
-                    className={`mt-6 w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${isBefore
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-xs'
-                        : 'bg-blue-50/80 hover:bg-blue-600 text-blue-700 hover:text-white border-blue-200'
+                    <ChevronRight
+                      className={`w-4 h-4 shrink-0 transition ${
+                        isSelected ? 'text-blue-600 translate-x-0.5' : 'text-slate-400'
                       }`}
-                  >
-                    <ArrowLeftRight className="w-3.5 h-3.5" />
-                    <span>{isBefore ? 'View Qnext Fix' : 'Compare Before'}</span>
+                    />
                   </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Pay-As-You-Go Credits Pricing Section */}
-      <section id="pricing" className="py-20 bg-slate-50 border-t border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs font-extrabold text-blue-600 uppercase tracking-widest">
-              Pay-As-You-Go Credits
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-2">
-              No monthly fees. Pay only per token.
-            </h2>
-            <p className="text-sm sm:text-base text-slate-500 mt-2">
-              Start with <strong className="text-slate-800">50 free credits</strong> on signup (1 token = 1 credit). Recharge only when you grow.
-            </p>
-          </div>
-
-          {/* Free Starter Strip */}
-          <div className="max-w-4xl mx-auto mb-6 bg-white rounded-2xl border border-emerald-200/90 p-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
-                <Coins className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-extrabold text-slate-950">
-                  50 Free Starter Credits Included
-                </p>
-                <p className="text-xs text-slate-500">
-                  Includes printable QR standee, live counter dashboard &amp; 10 rush-hour grace tokens.
-                </p>
-              </div>
+                );
+              })}
             </div>
-            <Link
-              href="/signup"
-              className="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 shrink-0"
-            >
-              <span>Claim 50 Free Credits</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
 
-          {/* 3 Pay-As-You-Go Credit Packs */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto items-stretch">
-            {CREDIT_PACKS.map((pack) => (
-              <div
-                key={pack.id}
-                className={`relative bg-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition ${
-                  pack.popular
-                    ? 'border-2 border-blue-600/90 shadow-lg shadow-blue-500/10'
-                    : 'border border-slate-200/90 shadow-xs'
-                }`}
-              >
-                {pack.popular && (
-                  <span className="absolute -top-3 left-6 inline-flex items-center gap-1 bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
-                    <Sparkles className="w-3 h-3" />
-                    Best Value
-                  </span>
-                )}
-
+            {/* Right: Selected Industry Showcase Card */}
+            <div className="lg:col-span-7 bg-gradient-to-br from-slate-50 via-white to-blue-50/40 rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12">
+              <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-extrabold text-slate-950">{pack.name}</h3>
-                    <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
-                      {pack.perTokenText}
-                    </span>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${selectedIndustry.iconBg}`}
+                    >
+                      <SelectedIcon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
+                        {selectedIndustry.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {selectedIndustry.summary}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">{pack.description}</p>
 
-                  <div className="mt-5 pb-5 border-b border-slate-100 flex items-baseline gap-1.5">
-                    <span className="font-mono tabular-nums text-4xl font-black text-slate-950">
-                      ₹{pack.priceInr}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-400">
-                      / {pack.credits.toLocaleString('en-IN')} credits
-                    </span>
-                  </div>
-
-                  <ul className="mt-5 space-y-2.5">
-                    {[
-                      `${pack.credits.toLocaleString('en-IN')} customer tokens`,
-                      'Credits never expire',
-                      '10 automatic grace tokens',
-                      'Instant UPI & Card top-up',
-                    ].map((feat) => (
+                  <ul className="space-y-3 mt-5 pt-5 border-t border-slate-100">
+                    {activePoints.map((pt) => (
                       <li
-                        key={feat}
-                        className="flex items-start gap-2 text-xs text-slate-600"
+                        key={pt}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed"
                       >
-                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
+                        {isBefore ? (
+                          <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        )}
+                        <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <Link
-                  href="/signup"
-                  className={`mt-7 w-full py-3 px-4 font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.99] ${
-                    pack.popular
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/20'
-                      : 'bg-slate-950 hover:bg-slate-800 text-white'
-                  }`}
-                >
-                  <span>Start Free</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                <div className="mt-7">
+                  <Link
+                    href={`/q/${demoSlug}`}
+                    className="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:opacity-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-indigo-500/25 transition active:scale-[0.98]"
+                  >
+                    <span>Try Live Demo</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
-            ))}
+
+              <div className="hidden sm:block sm:col-span-5 relative sm:min-h-full">
+                <img
+                  src={
+                    isBefore
+                      ? 'https://unsplash.com/photos/rIt3Q7CGPtQ/download?w=800'
+                      : '/login-counter.jpg'
+                  }
+                  alt={isBefore ? 'Crowded waiting line without Qnext' : 'Clean counter with Qnext QR standee'}
+                  className={`w-full h-full object-cover transition duration-300 ${
+                    isBefore ? 'grayscale-[25%]' : ''
+                  }`}
+                />
+                <div className="hidden sm:block absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white/80 to-transparent" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Free Early Access Pricing Section */}
+      <section id="pricing" className="py-20 bg-[#F0F4FF]/60 border-t border-[#E0E7FF]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold text-[#4F46E5] uppercase tracking-widest">
+              Early Access Launch
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-black text-[#172554] tracking-tight mt-2">
+              100% Free Unlimited Access
+            </h2>
+            <p className="text-sm sm:text-base text-slate-500 mt-2">
+              No credit card required — set up your QR standee in 2 minutes.
+            </p>
+          </div>
+
+          <div className="max-w-xl mx-auto bg-white rounded-3xl border-2 border-blue-600/90 p-7 sm:p-9 shadow-xl shadow-blue-500/10">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                Free Early Access
+              </span>
+              <span className="text-[11px] sm:text-xs font-bold text-blue-600 whitespace-nowrap">
+                Unlimited Tokens
+              </span>
+            </div>
+
+            <div className="mt-5 pb-5 border-b border-slate-100 flex items-baseline gap-2">
+              <span className="font-mono tabular-nums text-5xl font-black text-slate-950">
+                ₹0
+              </span>
+              <span className="text-sm font-semibold text-slate-400">
+                / Unlimited customers
+              </span>
+            </div>
+
+            <ul className="mt-6 space-y-3">
+              {[
+                'Unlimited customer tokens & walk-in entries',
+                'Custom printable QR standee poster (Classic & Dark)',
+                'Live customer queue & real-time token status page',
+                '1-click WhatsApp turn alerts',
+                'Zero setup fee, zero hardware required',
+              ].map((feat) => (
+                <li
+                  key={feat}
+                  className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600"
+                >
+                  <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              href="/signup"
+              className="mt-8 w-full py-3.5 px-5 bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:opacity-95 text-white font-bold text-sm rounded-xl shadow-md shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+            >
+              <span>Get Free QR Kit Now</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
       </section>
