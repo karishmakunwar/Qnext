@@ -10,7 +10,7 @@ import {
   Printer,
   ExternalLink,
   CheckCircle2,
-  Copy,
+  Share2,
   Check,
   Palette,
   Eye,
@@ -62,14 +62,27 @@ export default function QRPosterPage() {
   const queuePath = `/q/${business?.slug}`;
   const queueUrl = `${origin}${queuePath}`;
 
-  const handleCopyLink = async () => {
+  const handleShareLink = async () => {
+    if (!queueUrl) return;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: `${business?.name || 'Qnext'} — Join Queue`,
+          text: `Join the live queue at ${business?.name || 'our counter'}:`,
+          url: queueUrl,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(queueUrl);
       setCopied(true);
-      toast.success('Queue link copied!');
+      toast.success('Queue link copied to share!');
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy link');
+      toast.error('Could not share link');
     }
   };
 
@@ -140,7 +153,7 @@ export default function QRPosterPage() {
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={handleCopyLink}
+                  onClick={handleShareLink}
                   className="py-2.5 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap shadow-2xs"
                 >
                   {copied ? (
@@ -150,9 +163,9 @@ export default function QRPosterPage() {
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                      <span className="sm:hidden">Copy Link</span>
-                      <span className="hidden sm:inline">Copy Queue Link</span>
+                      <Share2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                      <span className="sm:hidden">Share</span>
+                      <span className="hidden sm:inline">Share Queue</span>
                     </>
                   )}
                 </button>
@@ -248,13 +261,12 @@ export default function QRPosterPage() {
 
           {/* Right Column: Live Printable Poster Preview (On top on mobile) */}
           <div className="order-1 lg:order-2 lg:col-span-7">
-            <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden print:bg-transparent print:border-none print:shadow-none">
-              {/* Crisp White Preview Navbar (Hidden in print) */}
-              <div className="px-4 sm:px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between gap-2 print:hidden">
-                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">
+            <div className="bg-transparent border-0 shadow-none sm:bg-white sm:border sm:border-slate-200/90 sm:rounded-3xl sm:shadow-xs overflow-hidden print:bg-transparent print:border-none print:shadow-none">
+              {/* Crisp White Preview Navbar (Hidden on mobile & print to avoid nested cards) */}
+              <div className="hidden sm:flex px-5 py-3.5 bg-white border-b border-slate-100 items-center justify-between gap-2 print:hidden">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-800 whitespace-nowrap">
                   <Eye className="w-4 h-4 text-slate-500 shrink-0" />
-                  <span className="sm:hidden">Poster Preview</span>
-                  <span className="hidden sm:inline">Live Printable Poster Preview</span>
+                  <span>Live Printable Poster Preview</span>
                 </div>
                 <span className="text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full whitespace-nowrap">
                   A4 Print Ready
@@ -262,19 +274,20 @@ export default function QRPosterPage() {
               </div>
 
               {/* Preview Stage */}
-              <div className="bg-gradient-to-br from-slate-50 via-blue-50/35 to-slate-100/80 p-4 sm:p-7 print:bg-transparent print:p-0">
+              <div className="p-0 sm:p-7 sm:bg-gradient-to-br sm:from-slate-50 sm:via-blue-50/35 sm:to-slate-100/80 print:bg-transparent print:p-0">
 
               {/* Printable A4 Standee Poster Card (Sharp crisp corners like real print) */}
               <div
-                className={`relative overflow-hidden w-full max-w-[400px] mx-auto rounded-xl px-6 py-6 sm:px-7 sm:py-7 shadow-xl text-center flex flex-col items-center justify-between transition-colors print:shadow-none print:p-6 ${
+                style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
+                className={`relative overflow-hidden w-full max-w-[400px] mx-auto rounded-2xl sm:rounded-xl px-6 py-6 sm:px-7 sm:py-7 shadow-lg sm:shadow-xl text-center flex flex-col items-center justify-between transition-colors print:max-w-[680px] print:w-full print:min-h-[calc(100vh-4rem)] print:my-8 print:rounded-3xl print:shadow-none print:justify-center print:gap-10 print:p-14 ${
                   isDark
-                    ? 'bg-slate-950 text-white border border-slate-800 print:border-none'
-                    : 'bg-white text-slate-950 border border-slate-200/90 print:border-none'
+                    ? 'bg-slate-950 text-white border border-slate-800 print:border-2 print:border-slate-800'
+                    : 'bg-white text-slate-950 border border-slate-200/90 print:border-2 print:border-slate-300'
                 }`}
               >
-                {/* Subtle Corner Accents (like printed standee) */}
+                {/* Subtle Corner Accents (hidden in print for crisp PDF output) */}
                 <div
-                  className={`pointer-events-none absolute -top-10 -left-10 w-28 h-28 rounded-full blur-xl opacity-40 ${
+                  className={`pointer-events-none absolute -top-10 -left-10 w-28 h-28 rounded-full blur-xl opacity-40 print:hidden ${
                     isDark ? 'bg-sky-500/30' : 'bg-blue-400/30'
                   }`}
                 />
@@ -298,7 +311,7 @@ export default function QRPosterPage() {
                     />
                   )}
                   <h2
-                    className={`text-2xl font-black tracking-tight ${
+                    className={`text-2xl print:text-4xl font-black tracking-tight ${
                       isDark ? 'text-white' : 'text-slate-950'
                     }`}
                   >
@@ -307,7 +320,7 @@ export default function QRPosterPage() {
                   <div className="flex items-center justify-center gap-2.5 mt-1.5">
                     <span className={`h-px w-6 ${isDark ? 'bg-slate-700' : 'bg-slate-300'}`} />
                     <p
-                      className={`text-[11px] font-bold uppercase tracking-widest ${
+                      className={`text-[11px] print:text-sm font-bold uppercase tracking-widest ${
                         isDark ? 'text-sky-400' : 'text-blue-600'
                       }`}
                     >
@@ -318,9 +331,9 @@ export default function QRPosterPage() {
                 </div>
 
                 {/* Crisp Square QR Code Box */}
-                <div className="relative z-10 my-5 flex flex-col items-center">
+                <div className="relative z-10 my-5 print:my-14 flex flex-col items-center">
                   <div
-                    className={`p-3 rounded-lg border border-dashed ${
+                    className={`p-3 print:p-5 print:scale-150 rounded-lg border border-dashed ${
                       isDark
                         ? 'bg-white border-slate-600'
                         : 'bg-white border-slate-300 shadow-xs'
@@ -334,9 +347,9 @@ export default function QRPosterPage() {
                     />
                   </div>
 
-                  <div className="mt-3.5">
+                  <div className="mt-3.5 print:mt-14">
                     <p
-                      className={`text-sm sm:text-base font-extrabold ${
+                      className={`text-sm sm:text-base print:text-2xl font-extrabold ${
                         isDark ? 'text-white' : 'text-slate-900'
                       }`}
                     >
@@ -424,7 +437,7 @@ export default function QRPosterPage() {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-3 flex items-center gap-2.5 shadow-lg print:hidden">
         <button
           type="button"
-          onClick={handleCopyLink}
+          onClick={handleShareLink}
           className="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
         >
           {copied ? (
@@ -434,8 +447,8 @@ export default function QRPosterPage() {
             </>
           ) : (
             <>
-              <Copy className="w-4 h-4 shrink-0" />
-              <span>Copy Link</span>
+              <Share2 className="w-4 h-4 shrink-0" />
+              <span>Share</span>
             </>
           )}
         </button>
