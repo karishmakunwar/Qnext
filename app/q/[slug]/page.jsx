@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -8,6 +8,7 @@ import { normalizeServicesList, sanitizeExternalUrl } from '@/lib/businessConfig
 import {
   Users,
   Clock,
+  ArrowLeft,
   ArrowRight,
   ShieldCheck,
   User,
@@ -18,6 +19,8 @@ import {
   Check,
 } from 'lucide-react';
 import { toast } from 'sonner';
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 
 export default function JoinQueuePage() {
   const params = useParams();
@@ -34,6 +37,22 @@ export default function JoinQueuePage() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState('');
+
+  // Turnstile bot protection
+  const turnstileContainerRef = useRef(null);
+  const turnstileWidgetRef = useRef(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+
+  const resetTurnstile = useCallback(() => {
+    setTurnstileToken('');
+    if (typeof window !== 'undefined' && window.turnstile && turnstileWidgetRef.current) {
+      try {
+        window.turnstile.reset(turnstileWidgetRef.current);
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
 
   const loadQueueInfo = useCallback(async () => {
     if (!slug) {
@@ -99,12 +118,70 @@ export default function JoinQueuePage() {
     };
   }, [queue?.id, loadQueueInfo]);
 
+  // Load and render the Turnstile widget once (only when a site key is configured)
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+
+    let cancelled = false;
+
+    const renderWidget = () => {
+      if (cancelled || !window.turnstile || !turnstileContainerRef.current) return;
+      if (turnstileWidgetRef.current) return;
+
+      turnstileWidgetRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: 'light',
+        size: 'flexible',
+        callback: (token) => setTurnstileToken(token || ''),
+        'expired-callback': () => setTurnstileToken(''),
+        'error-callback': (code) => {
+          console.error('Turnstile error:', code);
+          setTurnstileToken('');
+        },
+      });
+    };
+
+    let script = document.querySelector('script[data-turnstile-script]');
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      if (!script) {
+        script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.setAttribute('data-turnstile-script', 'true');
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', renderWidget);
+    }
+
+    return () => {
+      cancelled = true;
+      if (script) script.removeEventListener('load', renderWidget);
+      if (window.turnstile && turnstileWidgetRef.current) {
+        try {
+          window.turnstile.remove(turnstileWidgetRef.current);
+        } catch {
+          // ignore
+        }
+        turnstileWidgetRef.current = null;
+      }
+    };
+    // Re-run once the form container actually exists in the DOM (after loading),
+    // and when the queue toggles between paused/open.
+  }, [loading, business?.id, business?.is_active, business?.isOutOfCredits, queue?.is_open]);
+
   const handleGetToken = async (e) => {
     e.preventDefault();
 
     const cleanDigits = phone.replace(/\D/g, '');
     if (phone.trim() && cleanDigits.length < 10) {
       return toast.error('Please enter a valid 10-digit WhatsApp number or leave it blank');
+    }
+
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      return toast.error('Please complete the security check before getting a token.');
     }
 
     try {
@@ -118,6 +195,7 @@ export default function JoinQueuePage() {
           customerName: name.trim(),
           phone: phone.trim(),
           serviceType: service || 'General Service',
+          turnstileToken,
         }),
       });
 
@@ -133,6 +211,7 @@ export default function JoinQueuePage() {
       router.push(`/q/${slug}/token/${result.token.id}`);
     } catch (err) {
       console.error(err);
+      resetTurnstile();
       toast.error(err?.message || 'Could not book token. Please try again.');
     } finally {
       setSubmitting(false);
@@ -175,6 +254,14 @@ export default function JoinQueuePage() {
               alt="Qnext"
               className="h-7 sm:h-8 w-auto object-contain mix-blend-multiply select-none"
             />
+          </Link>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-700 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span>Back to Home</span>
           </Link>
         </div>
       </header>
@@ -393,6 +480,13 @@ export default function JoinQueuePage() {
                     })}
                   </div>
                 </div>
+
+                {/* Cloudflare Turnstile (invisible bot check) */}
+                {TURNSTILE_SITE_KEY && (
+                  <div className="pt-1 min-h-[65px] flex justify-center">
+                    <div ref={turnstileContainerRef} className="w-full" />
+                  </div>
+                )}
 
                 {/* Primary CTA */}
                 <button

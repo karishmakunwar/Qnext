@@ -6,6 +6,18 @@ const SAFE_TOKEN_COLUMNS =
   'id, queue_id, business_id, token_number, customer_name, service_type, status, created_at';
 
 /**
+ * Reduce the exposed name to "First L." so that a leaked/guessed token link
+ * cannot reveal a customer's full identity.
+ */
+function maskCustomerName(name) {
+  const trimmed = (name || '').trim();
+  if (!trimmed) return null;
+  const parts = trimmed.split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
+}
+
+/**
  * Public safe token status endpoint (excludes customer phone numbers).
  * Used both for initial load and polling fallback on live token pages.
  */
@@ -55,7 +67,12 @@ export async function GET(_request, context) {
         }
       : null;
 
-    return NextResponse.json({ token, business: safeBusiness, queue });
+    const safeToken = {
+      ...token,
+      customer_name: maskCustomerName(token.customer_name),
+    };
+
+    return NextResponse.json({ token: safeToken, business: safeBusiness, queue });
   } catch (err) {
     console.error('GET /api/tokens/[tokenId] error:', err);
     return NextResponse.json({ error: 'Failed to load token status.' }, { status: 500 });

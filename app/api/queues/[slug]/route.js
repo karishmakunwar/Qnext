@@ -5,7 +5,8 @@ import { getBusinessDate } from '@/lib/businessDate';
 
 /**
  * Public safe queue summary endpoint for /q/[slug].
- * Initializes today's queue if needed and returns waiting count without exposing token PII.
+ * Read-only: returns today's queue summary without exposing token PII.
+ * Queues are created lazily by the token-creation endpoint, not by page views.
  */
 export async function GET(_request, context) {
   try {
@@ -50,33 +51,28 @@ export async function GET(_request, context) {
     };
 
     const today = getBusinessDate(business.timezone || 'UTC', business.reset_time || '00:00');
-    let { data: queue } = await supabaseAdmin
+    const queueColumns = 'id, current_token, is_open, date';
+    let { data: queue, error: queueErr } = await supabaseAdmin
       .from('queues')
-      .select('id, current_token, is_open, date')
+      .select(queueColumns)
       .eq('business_id', business.id)
       .is('branch_id', null)
       .eq('date', today)
       .maybeSingle();
 
-    if (!queue) {
-      const { data: newQ, error: createErr } = await supabaseAdmin
+    // Pre-migration fallback: `branch_id` may not exist yet.
+    if (queueErr?.code === '42703') {
+      const fallback = await supabaseAdmin
         .from('queues')
-        .insert({ business_id: business.id, date: today, current_token: 0, is_open: true })
-        .select('id, current_token, is_open, date')
-        .single();
-
-      if (createErr) {
-        const { data: retryQ } = await supabaseAdmin
-          .from('queues')
-          .select('id, current_token, is_open, date')
-          .eq('business_id', business.id)
-          .eq('date', today)
-          .maybeSingle();
-        queue = retryQ;
-      } else {
-        queue = newQ;
-      }
+        .select(queueColumns)
+        .eq('business_id', business.id)
+        .eq('date', today)
+        .maybeSingle();
+      queue = fallback.data;
+      queueErr = fallback.error;
     }
+
+    if (queueErr) throw queueErr;
 
     let waitingCount = 0;
     if (queue?.id) {

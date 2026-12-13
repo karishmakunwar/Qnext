@@ -2,6 +2,18 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { getBusinessDate } from '@/lib/businessDate';
 
+/**
+ * Escape a value for CSV: quote it and neutralise spreadsheet formula injection
+ * (`=`, `+`, `-`, `@`, tab, CR) by prefixing with a single quote.
+ */
+function csvCell(value, fallback = '') {
+  let text = value === null || value === undefined ? fallback : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
 async function authenticateOwner(request) {
   if (!supabaseAdmin) {
     return { error: NextResponse.json({ error: 'Server database client is not configured.' }, { status: 500 }) };
@@ -91,15 +103,15 @@ export async function GET(request) {
 
     if (exportType === 'csv') {
       const header = ['Date', 'Token Number', 'Customer', 'Service', 'Status', 'Created At'];
-      const lines = [header.join(',')];
+      const lines = [header.map((h) => csvCell(h)).join(',')];
       for (const r of records || []) {
         const cols = [
-          r.business_date || '',
-          r.token_number,
-          `"${String(r.customer_name || 'Guest').replace(/"/g, '""')}"`,
-          `"${String(r.service_type || 'General Service').replace(/"/g, '""')}"`,
-          r.status,
-          r.created_at || '',
+          csvCell(r.business_date),
+          csvCell(r.token_number),
+          csvCell(r.customer_name, 'Guest'),
+          csvCell(r.service_type, 'General Service'),
+          csvCell(r.status),
+          csvCell(r.created_at),
         ];
         lines.push(cols.join(','));
       }
